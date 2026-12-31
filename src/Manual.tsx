@@ -13,8 +13,8 @@ const SECCIONES: Seccion[] = [
     <p>Biblioteca lleva el catálogo de libros, las fichas de los lectores y los préstamos. Funciona en un solo ordenador y guarda todo en el fichero <b>biblioteca.db</b>, junto al programa.</p>
     <p>Solo necesita internet para descargar los datos de los libros. Lo demás funciona sin conexión.</p></> },
   { id: "inicio", titulo: "Inicio", contenido: <>
-    <p>La estantería representa tu biblioteca: cada lomo es un ejemplar y cada hueco, un ejemplar prestado. Si hay muchos, cada lomo representa varios y la proporción de huecos se mantiene.</p>
-    <p>Pulsa una cifra para ir a su lista. Debajo aparecen los préstamos vencidos.</p></> },
+    <p>Arriba están las cifras de la biblioteca: pulsa una para ir a su lista.</p>
+    <p>Debajo aparecen los préstamos <b>vencidos</b>, con los días de retraso, y los que <b>vencen en los próximos 7 días</b>, para avisar a tiempo a los lectores.</p></> },
   { id: "acceso", titulo: "Acceso y permisos", contenido: <>
     <p>La primera vez, la aplicación pide crear el usuario principal, el <b>superadmin</b>, que puede hacer todo. Guarda bien esa contraseña: no se puede recuperar.</p>
     <p>Los demás usuarios se crean en <b>Usuarios</b>, con una contraseña provisional que cambiarán al entrar. Tras cinco intentos fallidos hay que esperar un minuto.</p>

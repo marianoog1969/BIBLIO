@@ -42,7 +42,8 @@
 .dark .hover\:bg-gray-100:hover, .dark .btn-s:enabled:hover, .dark .btn-m:enabled:hover, .dark .hover\:bg-gray-200:hover { background-color: #32425f; }
 .dark .text-gray-900, .dark .text-gray-800, .dark .text-gray-700, .dark .btn-s, .dark .btn-m, .dark .hover\:text-gray-800:hover { color: #e0e7f2; }
 .dark .text-gray-600, .dark .text-gray-500, .dark .text-gray-400, .dark .tabla th { color: #a3b1c8; }
-.dark .border-slate-200, .dark .border-gray-200, .dark .border-gray-300, .dark .panel, .dark .campo, .dark .btn-s, .dark .tabla td, .dark .divide-gray-200 > * { border-color: #33425d; }
+.dark .border-slate-200, .dark .border-gray-200, .dark .border-gray-300, .dark .panel, .dark .campo, .dark .btn-s, .dark .tabla td { border-color: #33425d; }
+.dark .divide-gray-200 > * { border-color: #33425d !important; }
 .dark .text-rose-600 { color: #fb7f94; }
 .dark .text-red-700, .dark .text-red-600 { color: #ff9a90; }
 .dark .text-blue-700 { color: #8db0fb; }

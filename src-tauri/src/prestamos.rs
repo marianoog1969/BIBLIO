@@ -17,7 +17,7 @@ pub struct Prestamo {
 #[derive(Serialize)]
 pub struct Resumen { pub libros: i64, pub ejemplares: i64, pub lectores: i64, pub prestados: i64, pub vencidos: i64 }
 
-/// filtro: "activos" | "vencidos" | "historial" (todos).
+/// filtro: "activos" | "vencidos" | "proximos" (vencen de hoy a siete días) | "historial" (todos).
 pub fn buscar(c: &Connection, filtro: &str, q: &str, lector: Option<i64>, limite: Option<i64>) -> Result<Pagina<Prestamo>, String> {
     let palabras: Vec<String> = q.split_whitespace().map(db::patron).collect();
     let mut donde: Vec<String> = (1..=palabras.len()).map(|i|
@@ -26,6 +26,7 @@ pub fn buscar(c: &Connection, filtro: &str, q: &str, lector: Option<i64>, limite
     match filtro {
         "activos" => donde.push("p.devuelto IS NULL".into()),
         "vencidos" => donde.push(format!("p.devuelto IS NULL AND p.vence < '{hoy}'")),
+        "proximos" => donde.push(format!("p.devuelto IS NULL AND p.vence BETWEEN '{hoy}' AND '{}'", db::hoy_mas(7))),
         _ => donde.push("1".into()),
     }
     if let Some(id) = lector { donde.push(format!("p.lector_id = {id}")); }
@@ -231,6 +232,13 @@ mod tests {
         c.execute("UPDATE prestamos SET vence = '2020-01-01' WHERE id = 1", []).unwrap();
         assert!(hacer_prestamo(&c, a, "E000004", "u").unwrap_err().contains("vencidos"));
         assert_eq!(buscar(&c, "vencidos", "", None, None).unwrap().total, 1);
+        // «proximos» va de hoy a dentro de siete días, ambos incluidos, y no mezcla los vencidos.
+        let (id, antes): (i64, String) = c.query_row("SELECT id, vence FROM prestamos WHERE devuelto IS NULL ORDER BY vence LIMIT 1", [], |r| Ok((r.get(0)?, r.get(1)?))).unwrap();
+        for (d, esperado) in [(-1, false), (0, true), (7, true), (8, false)] {
+            c.execute("UPDATE prestamos SET vence = ?1 WHERE id = ?2", params![db::hoy_mas(d), id]).unwrap();
+            assert_eq!(buscar(&c, "proximos", "", None, None).unwrap().filas.iter().any(|p| p.id == id), esperado, "{d} días");
+        }
+        c.execute("UPDATE prestamos SET vence = ?1 WHERE id = ?2", params![antes, id]).unwrap();
         assert_eq!(lectores::buscar(&c, "ana", true, None).unwrap().filas[0].vencidos, 1);
         config::guardar(&c, &config::Config { dias_prestamo: 7, max_prestamos: 5, max_renovaciones: 0, bloquear_vencidos: false }).unwrap();
         assert_eq!(hacer_prestamo(&c, a, "E000004", "u").unwrap().vence, db::hoy_mas(7));

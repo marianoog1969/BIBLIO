@@ -7,7 +7,7 @@ import { getVersion } from "@tauri-apps/api/app";
 import { Lock, User } from "lucide-react";
 import { CREDITS } from "./credits";
 import { Sesion } from "./store/auth";
-import { Estanteria } from "./Estanteria";
+import logo from "./assets/logo.png";
 
 interface LoginDialogProps {
   onAutenticado: (s: Sesion) => void;
@@ -60,15 +60,15 @@ export default function LoginDialog({ onAutenticado }: LoginDialogProps) {
   return (
     <div className="min-h-screen flex">
       {/* Panel izquierdo */}
-      <div className="hidden md:flex w-[44%] max-w-[600px] shrink-0 bg-cis-noche flex-col text-white">
+      <div className="hidden md:flex w-[44%] max-w-[600px] shrink-0 bg-cis-azul flex-col text-white">
         <div className="p-10 pb-0 text-sm text-blue-200 leading-relaxed">
           <p>Ministerio del Interior</p>
           <p>Secretaría General de Instituciones Penitenciarias</p>
           <p className="text-white font-semibold mt-3">Centro de Inserción Social Guillermo Miranda, Murcia</p>
         </div>
         <div className="flex-1 min-h-0 flex flex-col justify-center py-8">
-          <h1 className="px-10 text-5xl font-semibold mb-10">{CREDITS.appName}</h1>
-          <Estanteria ejemplares={26} prestados={3} className="px-10" />
+          <img src={logo} alt="" className="mx-10 w-16 h-16 mb-6" />
+          <h1 className="px-10 text-5xl font-semibold">{CREDITS.appName}</h1>
         </div>
         <div className="px-10 pb-8 flex items-center gap-2 text-xs text-blue-200 tabular-nums">
           <span className={`w-2 h-2 rounded-full ${dbOk === null ? "bg-yellow-400" : dbOk ? "bg-green-400" : "bg-red-500"}`} />
