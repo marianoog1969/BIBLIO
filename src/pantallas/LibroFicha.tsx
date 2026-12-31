@@ -43,7 +43,7 @@ export default function LibroFicha({ id, onCerrar }: { id: number; onCerrar: () 
       <ul className="panel divide-y divide-gray-200 text-sm">
         {ejemplares.map((e) => (
           <li key={e.id} className="flex items-center gap-3 px-3 py-2">
-            <span className="font-mono">{e.codigo}</span>
+            <span className="tabular-nums">{e.codigo}</span>
             <span className="flex-1 min-w-0"><span className="block">{e.ubicacion || <span className="text-gray-500">Sin ubicar</span>}</span>{estado(e)}</span>
             {puede("libros.editar") && <button className="btn-m" aria-label={`Cambiar ubicación de ${e.codigo}`} onClick={() => setMover(e)}>Ubicación</button>}
             {puede("libros.editar") && e.vence === null && (

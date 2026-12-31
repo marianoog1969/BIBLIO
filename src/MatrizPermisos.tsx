@@ -83,22 +83,22 @@ export default function MatrizPermisos() {
   return (
     <div className="panel flex flex-col min-h-0">
       <div className="px-6 py-3 border-b border-gray-200 flex items-center gap-3 flex-wrap">
-        <input className="bg-white border border-gray-300 rounded-lg px-3 py-1.5 text-sm w-44" placeholder="Buscar permiso…"
+        <input className="campo !w-44" placeholder="Buscar permiso…"
           value={q} onChange={e => setQ(e.target.value)} />
         <label className="text-sm flex items-center gap-2">
           <input type="checkbox" className="accent-blue-600" checked={soloDif} onChange={e => setSoloDif(e.target.checked)} />
           Solo diferencias entre roles
         </label>
         <div className="flex-1" />
-        <input className="bg-white border border-gray-300 rounded-lg px-3 py-1.5 text-sm w-32" placeholder="Nuevo rol…" aria-label="Nombre del nuevo rol"
+        <input className="campo !w-36" placeholder="Nuevo rol…" aria-label="Nombre del nuevo rol"
           value={nuevoRol} onChange={e => setNuevoRol(e.target.value)} />
-        <button className="btn-s py-1.5" disabled={!nuevoRol.trim() || cambios.length > 0} onClick={crearRol}>Crear rol</button>
+        <button className="btn-s" disabled={!nuevoRol.trim() || cambios.length > 0} onClick={crearRol}>Crear rol</button>
         {cambios.length > 0 && <span className="text-sm text-amber-600 font-semibold">{cambios.length} sin guardar</span>}
-        <button className="inline-flex items-center gap-1.5 text-sm px-3 py-1.5 rounded-lg bg-gray-100 hover:bg-gray-200 disabled:opacity-50"
+        <button className="btn-s"
           disabled={!cambios.length || saving} onClick={() => setPend(new Map())}>
           <Undo2 className="w-4 h-4" /> Descartar
         </button>
-        <button className="inline-flex items-center gap-1.5 text-sm px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white disabled:opacity-50"
+        <button className="btn-p"
           disabled={!cambios.length || saving} onClick={guardar}>
           <Save className="w-4 h-4" /> Guardar{cambios.length ? ` ${cambios.length}` : ""}
         </button>
@@ -113,7 +113,7 @@ export default function MatrizPermisos() {
                 <th key={r.id} className={`${th} sticky top-0 z-10 bg-white text-center min-w-[120px] align-top`}>
                   <div className="flex items-center justify-center gap-1">{esSuper(r) && <Lock className="w-3 h-3" />}{r.nombre}</div>
                   {!esSuper(r) && (
-                    <select className="bg-white border border-gray-300 rounded text-xs py-0.5 mt-1 w-full font-normal" value=""
+                    <select className="campo !text-xs !py-1 !pl-2 !pr-6 mt-1.5 font-normal !bg-[right_0.4rem_center]" value=""
                       onChange={e => { if (e.target.value) copiarDe(r, Number(e.target.value)); }}>
                       <option value="">Copiar de…</option>
                       {roles.filter(o => o.id !== r.id).map(o => <option key={o.id} value={o.id}>{o.nombre}</option>)}

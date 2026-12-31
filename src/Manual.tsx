@@ -12,6 +12,9 @@ const SECCIONES: Seccion[] = [
   { id: "introduccion", titulo: "Introducción", contenido: <>
     <p>Biblioteca lleva el catálogo de libros, las fichas de los lectores y los préstamos. Funciona en un solo ordenador y guarda todo en el fichero <b>biblioteca.db</b>, junto al programa.</p>
     <p>Solo necesita internet para descargar los datos de los libros. Lo demás funciona sin conexión.</p></> },
+  { id: "inicio", titulo: "Inicio", contenido: <>
+    <p>La estantería representa tu biblioteca: cada lomo es un ejemplar y cada hueco, un ejemplar prestado. Si hay muchos, cada lomo representa varios y la proporción de huecos se mantiene.</p>
+    <p>Pulsa una cifra para ir a su lista. Debajo aparecen los préstamos vencidos.</p></> },
   { id: "acceso", titulo: "Acceso y permisos", contenido: <>
     <p>La primera vez, la aplicación pide crear el usuario principal, el <b>superadmin</b>, que puede hacer todo. Guarda bien esa contraseña: no se puede recuperar.</p>
     <p>Los demás usuarios se crean en <b>Usuarios</b>, con una contraseña provisional que cambiarán al entrar. Tras cinco intentos fallidos hay que esperar un minuto.</p>
@@ -56,7 +59,7 @@ const SECCIONES: Seccion[] = [
   { id: "copias", titulo: "Copias de seguridad", contenido: <>
     <p>En <b>Configuración</b>, «Hacer copia ahora» guarda una copia completa en Descargas. Llévala después a otro sitio, como un USB o una carpeta de red.</p>
     <p>Para restaurarla, cierra la aplicación y pon la copia en el lugar de <b>biblioteca.db</b>, con ese mismo nombre.</p></> },
-  { id: "accesibilidad", titulo: "Letra y tema", contenido: <p>El tamaño de letra se cambia con las tres «A» del menú o con <b>Ctrl +</b>, <b>Ctrl −</b> y <b>Ctrl 0</b>. El botón de la luna activa el tema oscuro.</p> },
+  { id: "accesibilidad", titulo: "Menú, letra y tema", contenido: <><p>El botón de arriba del menú lo encoge y deja solo los iconos, para dar más sitio a las tablas. La aplicación recuerda cómo lo dejaste.</p><p>El tamaño de letra se cambia desde tu nombre o con <b>Ctrl +</b>, <b>Ctrl −</b> y <b>Ctrl 0</b>. El tema claro u oscuro se elige también al pulsar <b>tu nombre</b>, abajo a la izquierda. Ahí se cambia además la contraseña y se cierra la sesión.</p></> },
 ];
 
 export default function Manual() {
@@ -64,18 +67,18 @@ export default function Manual() {
   const seccion = SECCIONES.find((s) => s.id === activa)!;
 
   return (
-    <div className="flex gap-4 h-full">
-      <nav className="w-56 border-r border-gray-200 pr-3 overflow-y-auto">
+    <div className="flex gap-10 h-full">
+      <nav className="w-56 shrink-0 overflow-y-auto p-0.5">
         {SECCIONES.map((s) => (
           <button key={s.id} onClick={() => setActiva(s.id)}
-            className={`block w-full text-left px-2 py-1.5 rounded-md text-sm ${
-              s.id === activa ? "bg-blue-600 text-white" : "text-gray-800 hover:bg-gray-100"}`}>
+            className={`block w-full text-left px-3 py-2 rounded-lg text-sm ${
+              s.id === activa ? "bg-blue-50 text-blue-700 font-semibold" : "text-gray-600 hover:bg-gray-100"}`}>
             {s.titulo}
           </button>
         ))}
       </nav>
-      <article className="flex-1 overflow-y-auto pr-2 max-w-2xl text-sm leading-relaxed space-y-3 [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:space-y-1.5">
-        <h2 className="text-xl font-bold">{seccion.titulo}</h2>
+      <article className="flex-1 overflow-y-auto pr-2 max-w-2xl text-[0.9375rem] leading-relaxed space-y-3 [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:space-y-1.5">
+        <h2 className="text-2xl font-semibold">{seccion.titulo}</h2>
         {seccion.contenido}
       </article>
     </div>

@@ -25,9 +25,9 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   const quitar = (id: number) => setToasts((t) => t.filter((x) => x.id !== id));
 
   const icono = { ok: CheckCircle2, error: XCircle, aviso: AlertTriangle };
-  const color = { ok: "border-emerald-300 bg-emerald-50 text-emerald-800",
-                  error: "border-red-300 bg-red-50 text-red-800",
-                  aviso: "border-amber-300 bg-amber-50 text-amber-800" };
+  const color = { ok: "bg-emerald-50 text-emerald-800 ring-emerald-800/15",
+                  error: "bg-red-50 text-red-800 ring-red-800/15",
+                  aviso: "bg-amber-50 text-amber-800 ring-amber-800/15" };
 
   return (
     <Ctx.Provider value={{ avisar }}>
@@ -37,7 +37,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
         {toasts.map((t) => {
           const Icono = icono[t.tipo];
           return (
-            <div key={t.id} className={`flex items-start gap-2 border rounded-lg px-3 py-2 shadow ${color[t.tipo]}`}>
+            <div key={t.id} className={`flex items-start aviso gap-2.5 ring-1 rounded-xl px-4 py-3 shadow-lg font-medium ${color[t.tipo]}`}>
               <Icono className="w-4 h-4 mt-0.5 shrink-0" />
               <span className="text-sm flex-1">{t.mensaje}</span>
               <button onClick={() => quitar(t.id)} aria-label="Cerrar aviso" className="pointer-events-auto opacity-60 hover:opacity-100"><X className="w-4 h-4" /></button>

@@ -28,7 +28,7 @@ export default function Informes() {
       <p className="text-sm text-gray-600 mb-4">Se guardan en tu carpeta Descargas y se abren solos.</p>
       <ul className="panel divide-y divide-gray-200">
         {LISTADOS.filter((l) => puede(l.permiso)).map((l) => (
-          <li key={l.id} className="flex items-center gap-3 px-4 py-3">
+          <li key={l.id} className="flex items-center gap-3 px-5 py-4">
             <div className="flex-1"><p className="font-semibold">{l.titulo}</p><p className="text-sm text-gray-500">{l.desc}</p></div>
             {[["pdf", "PDF"], ["xlsx", "Excel"], ["csv", "CSV"]].map(([f, t]) => <button key={f} aria-label={`${l.titulo} en ${t}`} className="btn-s" disabled={ocupado} onClick={() => sacar(l.id, f)}>{t}</button>)}
           </li>))}

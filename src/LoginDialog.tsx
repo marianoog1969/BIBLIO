@@ -7,7 +7,7 @@ import { getVersion } from "@tauri-apps/api/app";
 import { Lock, User } from "lucide-react";
 import { CREDITS } from "./credits";
 import { Sesion } from "./store/auth";
-import logo from "./assets/logo.png";
+import { Estanteria } from "./Estanteria";
 
 interface LoginDialogProps {
   onAutenticado: (s: Sesion) => void;
@@ -60,75 +60,67 @@ export default function LoginDialog({ onAutenticado }: LoginDialogProps) {
   return (
     <div className="min-h-screen flex">
       {/* Panel izquierdo */}
-      <div className="hidden md:flex w-[520px] flex-shrink-0 bg-blue-700 flex-col justify-between p-10 text-white">
-        <div>
-          <img src={logo} alt="Logo" className="w-16 h-16 object-contain mb-6" />
-          <p className="text-xs font-semibold tracking-widest uppercase text-blue-200 mb-1">Ministerio del Interior</p>
-          <p className="text-xs tracking-wider uppercase text-blue-300">Secretaría General de Instituciones Penitenciarias</p>
-          <div className="w-10 h-px bg-blue-300 mt-4 mb-10" />
-          <p className="text-xs font-semibold tracking-widest uppercase text-blue-200 mb-2">Centro de Inserción Social</p>
-          <h1 className="text-4xl font-bold leading-tight mb-1">Guillermo Miranda</h1>
-          <p className="text-blue-300 text-sm">Murcia</p>
-          <div className="w-10 h-px bg-blue-300 mt-8 mb-8" />
-          <p className="text-xs font-semibold tracking-widest uppercase text-blue-200 mb-2">Aplicación</p>
-          <h2 className="text-2xl font-bold leading-snug">{CREDITS.appName}</h2>
+      <div className="hidden md:flex w-[44%] max-w-[600px] shrink-0 bg-cis-noche flex-col text-white">
+        <div className="p-10 pb-0 text-sm text-blue-200 leading-relaxed">
+          <p>Ministerio del Interior</p>
+          <p>Secretaría General de Instituciones Penitenciarias</p>
+          <p className="text-white font-semibold mt-3">Centro de Inserción Social Guillermo Miranda, Murcia</p>
         </div>
-        <div className="font-mono text-xs text-blue-300 space-y-1">
-          <div className="flex items-center gap-2">
-            <span className={`w-2 h-2 rounded-full inline-block ${dbOk === null ? "bg-yellow-400" : dbOk ? "bg-green-400" : "bg-red-500"}`} />
-            <span className="text-white text-xs">
-              {dbOk === null ? "Abriendo…" : dbOk ? "Base de datos lista" : "Base de datos no disponible"}
-            </span>
-          </div>
-          <p>{CREDITS.appName} · SQLite</p>
-          {version && build && <p>v{version} · Build {build}</p>}
-          <p className="text-white text-xl font-bold pt-1">{clock}</p>
+        <div className="flex-1 min-h-0 flex flex-col justify-center py-8">
+          <h1 className="px-10 text-5xl font-semibold mb-10">{CREDITS.appName}</h1>
+          <Estanteria ejemplares={26} prestados={3} className="px-10" />
+        </div>
+        <div className="px-10 pb-8 flex items-center gap-2 text-xs text-blue-200 tabular-nums">
+          <span className={`w-2 h-2 rounded-full ${dbOk === null ? "bg-yellow-400" : dbOk ? "bg-green-400" : "bg-red-500"}`} />
+          <span className="text-white">{dbOk === null ? "Abriendo…" : dbOk ? "Base de datos lista" : "Base de datos no disponible"}</span>
+          {version && build && <span className="ml-3">Versión {version} (build {build}), SQLite</span>}
+          <span className="ml-auto text-base font-semibold text-white">{clock}</span>
         </div>
       </div>
 
       {/* Panel derecho */}
-      <div className="flex-1 flex items-center justify-center bg-gray-50 p-8">
+      <div className="flex-1 flex items-center justify-center bg-white p-8">
         <div className="w-full max-w-sm">
-          <h2 className="text-3xl font-bold text-gray-800 mb-1">{primero ? "Primer acceso" : "Acceder"}</h2>
+          <h2 className="text-3xl font-semibold text-gray-800 mb-1">{primero ? "Primer acceso" : "Acceder"}</h2>
           <p className="text-gray-500 text-sm mb-8">{primero ? "Crea el usuario administrador principal. Tendrá acceso total." : "Introduce tus credenciales para continuar"}</p>
           <form onSubmit={handleSubmit} className="space-y-5">
             <div>
-              <label className="block text-xs font-semibold uppercase tracking-wider text-gray-500 mb-1.5" htmlFor="usuario">Usuario</label>
+              <label className="block text-[0.8125rem] font-medium text-gray-600 mb-1.5" htmlFor="usuario">Usuario</label>
               <div className="relative">
                 <User size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
                 <input id="usuario" type="text" value={usuario} onChange={e => setUsuario(e.target.value)}
-                  className="w-full pl-9 pr-3 py-2.5 border border-gray-200 rounded-lg text-sm bg-white focus:ring-2 focus:ring-blue-600 focus:border-transparent outline-none"
+                  className="campo !pl-9 !py-2.5"
                   placeholder="nombre.usuario" required autoFocus disabled={loading} />
               </div>
             </div>
             {primero && (
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-gray-500 mb-1.5" htmlFor="nombre">Nombre y apellidos</label>
+                <label className="block text-[0.8125rem] font-medium text-gray-600 mb-1.5" htmlFor="nombre">Nombre y apellidos</label>
                 <div className="relative">
                   <User size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
                   <input id="nombre" type="text" value={nombre} onChange={e => setNombre(e.target.value)}
-                    className="w-full pl-9 pr-3 py-2.5 border border-gray-200 rounded-lg text-sm bg-white focus:ring-2 focus:ring-blue-600 focus:border-transparent outline-none"
+                    className="campo !pl-9 !py-2.5"
                     placeholder="Nombre completo" required disabled={loading} />
                 </div>
               </div>
             )}
             <div>
-              <label className="block text-xs font-semibold uppercase tracking-wider text-gray-500 mb-1.5" htmlFor="password">Contraseña</label>
+              <label className="block text-[0.8125rem] font-medium text-gray-600 mb-1.5" htmlFor="password">Contraseña</label>
               <div className="relative">
                 <Lock size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
                 <input id="password" type="password" value={password} onChange={e => setPassword(e.target.value)}
-                  className="w-full pl-9 pr-3 py-2.5 border border-gray-200 rounded-lg text-sm bg-white focus:ring-2 focus:ring-blue-600 focus:border-transparent outline-none"
+                  className="campo !pl-9 !py-2.5"
                   placeholder="••••••••" required disabled={loading} />
               </div>
               {primero && <p className="text-xs text-gray-500 mt-1">Al menos 8 caracteres.</p>}
             </div>
             {primero && (
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-gray-500 mb-1.5" htmlFor="repite">Repite la contraseña</label>
+                <label className="block text-[0.8125rem] font-medium text-gray-600 mb-1.5" htmlFor="repite">Repite la contraseña</label>
                 <div className="relative">
                   <Lock size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
                   <input id="repite" type="password" value={repite} onChange={e => setRepite(e.target.value)}
-                    className="w-full pl-9 pr-3 py-2.5 border border-gray-200 rounded-lg text-sm bg-white focus:ring-2 focus:ring-blue-600 focus:border-transparent outline-none"
+                    className="campo !pl-9 !py-2.5"
                     placeholder="••••••••" required disabled={loading} />
                 </div>
               </div>
@@ -137,7 +129,7 @@ export default function LoginDialog({ onAutenticado }: LoginDialogProps) {
               <div className="text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2">{error}</div>
             )}
             <button type="submit" disabled={loading || !dbOk}
-              className="w-full bg-blue-600 hover:bg-blue-700 disabled:bg-blue-300 text-white font-semibold py-2.5 rounded-lg transition-colors text-sm">
+              className="btn-p w-full !py-2.5">
               {loading ? "Verificando…" : primero ? "Crear usuario y entrar" : "Entrar"}
             </button>
           </form>

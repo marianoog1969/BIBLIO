@@ -32,22 +32,22 @@ export function ConfirmProvider({ children }: { children: ReactNode }) {
     <Ctx.Provider value={{ confirmar, pedirMotivo }}>
       {children}
       {msg && (
-        <div className="fixed inset-0 z-[200] bg-black/40 flex items-center justify-center" onClick={() => cerrar(false)}>
-          <div className="bg-white rounded-lg p-6 w-full max-w-md shadow-2xl" onClick={(e) => e.stopPropagation()}>
+        <div className="fixed inset-0 z-[200] bg-cis-noche/60 flex items-center justify-center" onClick={() => cerrar(false)}>
+          <div className="bg-white rounded-2xl p-6 w-full max-w-md shadow-2xl" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-start gap-3">
               <AlertTriangle className="w-5 h-5 text-amber-500 mt-0.5" />
               <p className="text-sm text-gray-700 whitespace-pre-line flex-1">{msg}</p>
             </div>
             <div className="flex gap-2 justify-end mt-5">
-              <button className="text-sm px-4 py-2 text-gray-700 hover:text-gray-900" onClick={() => cerrar(false)}>Cancelar</button>
-              <button className="text-sm px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white" onClick={() => cerrar(true)}>Aceptar</button>
+              <button className="btn-s" onClick={() => cerrar(false)}>Cancelar</button>
+              <button className="btn-p" onClick={() => cerrar(true)}>Aceptar</button>
             </div>
           </div>
         </div>
       )}
       {mot && (
-        <div className="fixed inset-0 z-[200] bg-black/40 flex items-center justify-center" onClick={() => cerrarMotivo(null)}>
-          <div className="bg-white rounded-lg p-6 w-full max-w-md shadow-2xl space-y-3" onClick={(e) => e.stopPropagation()}>
+        <div className="fixed inset-0 z-[200] bg-cis-noche/60 flex items-center justify-center" onClick={() => cerrarMotivo(null)}>
+          <div className="bg-white rounded-2xl p-6 w-full max-w-md shadow-2xl space-y-3" onClick={(e) => e.stopPropagation()}>
             <p className="text-base font-semibold text-gray-900">{mot.titulo}</p>
             {mot.mensaje && <p className="text-sm text-gray-600 whitespace-pre-line">{mot.mensaje}</p>}
             <textarea autoFocus value={texto} onChange={(e) => setTexto(e.target.value)}
@@ -63,8 +63,8 @@ export function ConfirmProvider({ children }: { children: ReactNode }) {
                 ))}
               </div>) : null}
             <div className="flex gap-2 justify-end">
-              <button className="text-sm px-4 py-2 text-gray-700" onClick={() => cerrarMotivo(null)}>Cancelar</button>
-              <button className="text-sm px-4 py-2 rounded-lg bg-blue-600 text-white disabled:bg-gray-300"
+              <button className="btn-s" onClick={() => cerrarMotivo(null)}>Cancelar</button>
+              <button className="btn-p"
                 disabled={texto.trim().length < 3} onClick={() => cerrarMotivo(texto.trim())}>
                 {mot.textoBoton ?? "Confirmar"}
               </button>

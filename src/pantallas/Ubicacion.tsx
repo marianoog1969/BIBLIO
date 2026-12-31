@@ -92,7 +92,7 @@ export function ColocarLibros({ onCerrar }: { onCerrar: () => void }) {
         <ul className="panel divide-y divide-gray-200 text-sm max-h-72 overflow-y-auto">
           {hechos.map((h) => (
             <li key={h.n} className="flex items-center gap-3 px-3 py-2">
-              <span className="font-mono text-xs text-gray-500">{h.codigo}</span>
+              <span className="tabular-nums text-xs text-gray-500">{h.codigo}</span>
               <span className="flex-1">{h.titulo}{h.antes && h.antes !== h.ahora && <span className="block text-xs text-gray-500">Antes: {h.antes}</span>}</span>
               <Chip color="verde">{h.ahora}</Chip>
             </li>))}

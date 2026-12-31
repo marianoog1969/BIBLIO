@@ -1,9 +1,9 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
-import { BookOpen, FileText, HelpCircle, History, Home, Info, KeyRound, LogOut, MapPin, Moon, Repeat, Settings, ShieldCheck, Sun, UserCog, Users } from "lucide-react";
+import { BookOpen, ChevronsUpDown, FileText, Heart, HelpCircle, History, Home, Info, KeyRound, LogOut, MapPin, Moon, PanelLeftClose, PanelLeftOpen, Repeat, Settings, ShieldCheck, Sun, UserCog, Users } from "lucide-react";
 import LoginDialog from "./LoginDialog";
 import AboutDialog from "./AboutDialog";
-import DonateButton from "./DonateButton";
+import { PAYPAL_URL } from "./credits";
 import Manual from "./Manual";
 import MatrizPermisos from "./MatrizPermisos";
 import { api } from "./api";
@@ -25,18 +25,22 @@ import logo from "./assets/logo.png";
 
 export type Pantalla = "inicio" | "prestamos" | "libros" | "ubicaciones" | "lectores" | "informes" | "usuarios" | "roles" | "auditoria" | "config" | "manual";
 
-const MENU: { id: Pantalla; label: string; icono: typeof Home; permiso?: string }[] = [
-  { id: "inicio", label: "Inicio", icono: Home },
-  { id: "prestamos", label: "Préstamos", icono: Repeat, permiso: "prestamos.ver" },
-  { id: "libros", label: "Libros", icono: BookOpen, permiso: "libros.ver" },
-  { id: "ubicaciones", label: "Ubicaciones", icono: MapPin, permiso: "libros.editar" },
-  { id: "lectores", label: "Lectores", icono: Users, permiso: "lectores.ver" },
-  { id: "informes", label: "Informes", icono: FileText, permiso: "informes.exportar" },
-  { id: "usuarios", label: "Usuarios", icono: UserCog, permiso: "usuarios.gestionar" },
-  { id: "roles", label: "Roles y permisos", icono: ShieldCheck, permiso: "gestionar_roles" },
-  { id: "auditoria", label: "Auditoría", icono: History, permiso: "ver_auditoria" },
-  { id: "config", label: "Configuración", icono: Settings, permiso: "config.gestionar" },
-  { id: "manual", label: "Manual", icono: HelpCircle },
+type Opcion = { id: Pantalla; label: string; icono: typeof Home; permiso?: string };
+const MENU: { grupo: string; opciones: Opcion[] }[] = [
+  { grupo: "Uso diario", opciones: [
+    { id: "inicio", label: "Inicio", icono: Home },
+    { id: "prestamos", label: "Préstamos", icono: Repeat, permiso: "prestamos.ver" },
+    { id: "libros", label: "Libros", icono: BookOpen, permiso: "libros.ver" },
+    { id: "lectores", label: "Lectores", icono: Users, permiso: "lectores.ver" },
+    { id: "informes", label: "Informes", icono: FileText, permiso: "informes.exportar" },
+  ] },
+  { grupo: "Administración", opciones: [
+    { id: "ubicaciones", label: "Ubicaciones", icono: MapPin, permiso: "libros.editar" },
+    { id: "usuarios", label: "Usuarios", icono: UserCog, permiso: "usuarios.gestionar" },
+    { id: "roles", label: "Roles y permisos", icono: ShieldCheck, permiso: "gestionar_roles" },
+    { id: "auditoria", label: "Auditoría", icono: History, permiso: "ver_auditoria" },
+    { id: "config", label: "Configuración", icono: Settings, permiso: "config.gestionar" },
+  ] },
 ];
 
 /** Código leído fuera de cualquier campo; `n` cambia en cada lectura para poder repetir el mismo. */
@@ -54,7 +58,7 @@ export default function App() {
   if (sesion.debeCambiar) return (
     <div className="min-h-screen flex items-center justify-center p-6">
       <div className="panel p-6 w-full max-w-sm">
-        <h1 className="text-xl font-bold mb-1">Cambia tu contraseña</h1>
+        <h1 className="text-xl font-semibold mb-1">Cambia tu contraseña</h1>
         <p className="text-sm text-gray-500 mb-5">La que tienes es provisional. Elige una nueva para continuar.</p>
         <CambiarContrasena onHecho={() => entrar({ ...sesion, debeCambiar: false })} />
       </div>
@@ -72,6 +76,8 @@ function Principal({ oscuro, setOscuro }: { oscuro: boolean; setOscuro: (v: bool
   const [lectura, setLectura] = useState<Lectura | null>(null);
   const [tamano, setTamano] = useTamanoLetra(sesion.usuario);
   useAtajosTamano(sesion.usuario);
+  const [corto, setCorto] = useState(() => localStorage.getItem("menu") === "corto");
+  useEffect(() => localStorage.setItem("menu", corto ? "corto" : "largo"), [corto]);
 
   // En Préstamos, el código sirve para prestar o devolver; en el resto, abre el lector o el libro.
   useLectorCodigos(async (codigo) => {
@@ -89,41 +95,32 @@ function Principal({ oscuro, setOscuro }: { oscuro: boolean; setOscuro: (v: bool
 
   return (
     <div className="h-full flex">
-      <aside className="w-56 shrink-0 bg-cis-azul text-white flex flex-col">
-        <div className="flex items-center gap-3 px-4 py-5">
-          <img src={logo} alt="" className="w-9 h-9" />
-          <span className="text-lg font-bold">Biblioteca</span>
+      <aside className={`${corto ? "w-[4.25rem]" : "w-60"} shrink-0 flex flex-col px-3 py-4 text-gray-600`}>
+        <div className={`flex items-center mb-4 ${corto ? "flex-col gap-3" : "gap-2.5 pl-1.5"}`}>
+          <img src={logo} alt="" className="w-8 h-8" />
+          {!corto && <span className="text-lg font-semibold text-gray-900 flex-1">Biblioteca</span>}
+          <button onClick={() => setCorto(!corto)} title={corto ? "Ampliar el menú" : "Encoger el menú"} aria-label={corto ? "Ampliar el menú" : "Encoger el menú"} aria-expanded={!corto}
+            className="p-2 rounded-lg hover:bg-cis-azul/10">{corto ? <PanelLeftOpen className="w-[1.125rem] h-[1.125rem]" /> : <PanelLeftClose className="w-[1.125rem] h-[1.125rem]" />}</button>
         </div>
-        <nav className="flex-1 overflow-y-auto px-2 space-y-0.5">
-          {MENU.filter((m) => !m.permiso || puede(m.permiso)).map((m) => (
-            <button key={m.id} onClick={() => ir(m.id)} aria-current={pantalla === m.id ? "page" : undefined}
-              className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm text-left ${pantalla === m.id ? "bg-white/20 font-semibold" : "text-blue-100 hover:bg-white/10"}`}>
-              <m.icono className="w-4 h-4 shrink-0" />{m.label}
-            </button>))}
+        <nav aria-label="Menú" className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden -mx-1 px-1 py-0.5">
+          {MENU.map(({ grupo, opciones }, i) => {
+            const visibles = opciones.filter((m) => !m.permiso || puede(m.permiso));
+            return visibles.length > 0 && (
+              <div key={grupo} role="group" aria-label={grupo} className={`space-y-0.5 ${i ? (corto ? "mt-3 pt-3 border-t border-cis-azul/15" : "mt-5") : ""}`}>
+                {!corto && <p className="px-3 pb-1 text-xs text-gray-500">{grupo}</p>}
+                {visibles.map((m) => <BotonMenu key={m.id} label={m.label} icono={m.icono} corto={corto} activo={pantalla === m.id} onClick={() => ir(m.id)} />)}
+              </div>);
+          })}
         </nav>
-        <div className="px-4 py-3 border-t border-white/15 text-sm">
-          <p className="font-semibold truncate" title={sesion.nombre}>{sesion.nombre}</p>
-          <p className="text-xs text-blue-200 mb-2">{sesion.rol}</p>
-          <div className="flex gap-1 -ml-1.5">
-            {[
-              { t: oscuro ? "Tema claro" : "Tema oscuro", i: oscuro ? Sun : Moon, f: () => setOscuro(!oscuro) },
-              { t: "Cambiar mi contraseña", i: KeyRound, f: () => setClave(true) },
-              { t: "Acerca de", i: Info, f: () => setAcerca(true) },
-              { t: "Cerrar sesión", i: LogOut, f: cerrarSesion },
-            ].map((b) => <button key={b.t} title={b.t} aria-label={b.t} onClick={b.f} className="p-1.5 rounded hover:bg-white/10"><b.i className="w-4 h-4" /></button>)}
-          </div>
-          <div className="flex items-center justify-between mt-2">
-            <DonateButton className="!text-white bg-white/15 hover:bg-white/25 px-2.5 py-1 rounded-md" />
-            <div className="flex items-baseline" role="group" aria-label="Tamaño de letra">
-              {TAMANOS.map((t, i) => (
-                <button key={t.key} title={`Letra ${t.label.toLowerCase()}`} aria-label={`Letra ${t.label.toLowerCase()}`} aria-pressed={tamano === t.key} onClick={() => setTamano(t.key)}
-                  className={`px-1.5 rounded ${tamano === t.key ? "bg-white/20" : "hover:bg-white/10"}`} style={{ fontSize: `${0.75 + i * 0.15}rem` }}>A</button>))}
-            </div>
-          </div>
+        <div className="pt-3 space-y-0.5">
+          <BotonMenu label="Manual" icono={HelpCircle} corto={corto} activo={pantalla === "manual"} onClick={() => ir("manual")} />
+          <BotonMenu label="Acerca de" icono={Info} corto={corto} onClick={() => setAcerca(true)} />
+          <BotonMenu label="Donar" icono={Heart} corto={corto} className="text-rose-600" onClick={() => { invoke("open_url", { url: PAYPAL_URL }).catch((e) => avisar(String(e), "error")); }} />
+          <MenuUsuario corto={corto} oscuro={oscuro} setOscuro={setOscuro} tamano={tamano} setTamano={setTamano} onClave={() => setClave(true)} onSalir={cerrarSesion} />
         </div>
       </aside>
 
-      <main className="flex-1 min-w-0 overflow-y-auto p-6">
+      <main className="flex-1 min-w-0 overflow-y-auto my-2 mr-2 rounded-2xl bg-white dark:!bg-[#131d30] px-8 py-7">
         {pantalla === "inicio" && <Inicio ir={ir} />}
         {pantalla === "prestamos" && <Prestamos lectura={lectura} />}
         {pantalla === "libros" && <Libros lectura={lectura} />}
@@ -141,4 +138,55 @@ function Principal({ oscuro, setOscuro }: { oscuro: boolean; setOscuro: (v: bool
       {clave && <CambiarContrasena modal onHecho={() => setClave(false)} />}
     </div>
   );
+}
+
+function BotonMenu({ label, icono: Icono, corto, activo = false, onClick, className = "" }: { label: string; icono: typeof Home; corto: boolean; activo?: boolean; onClick: () => void; className?: string }) {
+  return (
+    <button onClick={onClick} aria-current={activo ? "page" : undefined} aria-label={label} title={corto ? label : undefined}
+      className={`w-full flex items-center gap-3 h-9 rounded-lg text-sm text-left whitespace-nowrap transition-colors ${corto ? "justify-center" : "px-3"} ${
+        activo ? "bg-cis-azul text-white font-semibold" : `font-medium hover:bg-cis-azul/10 dark:hover:bg-white/10 ${className}`}`}>
+      <Icono className="w-[1.125rem] h-[1.125rem] shrink-0" />{!corto && label}
+    </button>);
+}
+
+/** Tu nombre, con lo que solo te afecta a ti: tema, letra, contraseña y salir. */
+function MenuUsuario({ corto, oscuro, setOscuro, tamano, setTamano, onClave, onSalir }: {
+  corto: boolean; oscuro: boolean; setOscuro: (v: boolean) => void; tamano: string; setTamano: (t: (typeof TAMANOS)[number]["key"]) => void; onClave: () => void; onSalir: () => void;
+}) {
+  const sesion = useAuth();
+  const [abierto, setAbierto] = useState(false);
+  const caja = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!abierto) return;
+    const fuera = (e: PointerEvent) => { if (!caja.current?.contains(e.target as Node)) setAbierto(false); };
+    const tecla = (e: KeyboardEvent) => { if (e.key === "Escape") setAbierto(false); };
+    window.addEventListener("pointerdown", fuera); window.addEventListener("keydown", tecla);
+    return () => { window.removeEventListener("pointerdown", fuera); window.removeEventListener("keydown", tecla); };
+  }, [abierto]);
+  if (!sesion) return null;
+  const iniciales = sesion.nombre.split(/\s+/).slice(0, 2).map((p) => p[0]).join("").toUpperCase();
+  const opcion = "w-full flex items-center gap-3 px-3 h-9 rounded-lg text-sm text-left text-gray-700 hover:bg-gray-100";
+  return (
+    <div ref={caja} className="relative !mt-3 pt-3 border-t border-cis-azul/15 dark:border-white/15">
+      {abierto && (
+        <div className="absolute bottom-full left-0 mb-1 w-64 z-50 bg-white border border-gray-200 rounded-xl shadow-xl p-1.5">
+          <div className="flex items-center justify-between pl-3 pr-1.5 h-10 text-sm text-gray-700">
+            Tamaño de letra
+            <div className="flex items-baseline gap-0.5" role="group" aria-label="Tamaño de letra">
+              {TAMANOS.map((t, i) => (
+                <button key={t.key} title={`Letra ${t.label.toLowerCase()}`} aria-label={`Letra ${t.label.toLowerCase()}`} aria-pressed={tamano === t.key} onClick={() => setTamano(t.key)}
+                  className={`px-2 py-0.5 rounded-md font-medium ${tamano === t.key ? "bg-blue-50 text-blue-700" : "hover:bg-gray-100"}`} style={{ fontSize: `${0.8 + i * 0.15}rem` }}>A</button>))}
+            </div>
+          </div>
+          <button className={opcion} onClick={() => setOscuro(!oscuro)}>{oscuro ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}{oscuro ? "Tema claro" : "Tema oscuro"}</button>
+          <button className={opcion} onClick={() => { setAbierto(false); onClave(); }}><KeyRound className="w-4 h-4" />Cambiar mi contraseña</button>
+          <button className={opcion} onClick={onSalir}><LogOut className="w-4 h-4" />Cerrar sesión</button>
+        </div>)}
+      <button onClick={() => setAbierto(!abierto)} aria-expanded={abierto} aria-label={`Opciones de ${sesion.nombre}`} title={corto ? sesion.nombre : undefined}
+        className={`w-full flex items-center gap-2.5 py-1.5 rounded-lg text-left hover:bg-cis-azul/10 dark:hover:bg-white/10 ${corto ? "justify-center" : "px-1.5"}`}>
+        <span className="w-8 h-8 shrink-0 rounded-lg bg-[#C24A0E] text-white text-xs font-bold flex items-center justify-center">{iniciales}</span>
+        {!corto && <><span className="flex-1 min-w-0"><span className="block text-sm font-semibold text-gray-900 truncate">{sesion.nombre}</span><span className="block text-xs text-gray-500 truncate">{sesion.rol}</span></span>
+          <ChevronsUpDown className="w-4 h-4 shrink-0" /></>}
+      </button>
+    </div>);
 }

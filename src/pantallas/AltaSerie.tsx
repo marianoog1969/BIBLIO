@@ -67,7 +67,7 @@ export default function AltaSerie({ onCerrar }: { onCerrar: () => void }) {
         <ul className="panel divide-y divide-gray-200 text-sm max-h-80 overflow-y-auto">
           {filas.map((f) => (
             <li key={f.n} className="flex items-center gap-3 px-3 py-2">
-              <span className="font-mono text-xs text-gray-500 w-28 shrink-0 truncate">{f.codigo}</span>
+              <span className="tabular-nums text-xs text-gray-500 w-28 shrink-0 truncate">{f.codigo}</span>
               <span className="flex-1">{f.texto}</span>
               {f.estado === "existe" && <button className="btn-m" onClick={() => { entrada.current?.focus(); accion(() => api.anadirEjemplares(f.id!, 1)).then((ok) => ok && poner(f.n, { estado: "guardado", texto: `${f.texto} (un ejemplar más)` })); }}>Añadir ejemplar</button>}
               {f.estado === "nada" && <button className="btn-m" onClick={() => setAMano(f)}>Rellenar a mano</button>}

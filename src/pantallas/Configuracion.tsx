@@ -18,7 +18,7 @@ export default function Configuracion() {
       <Cabecera titulo="Configuración" />
       {c && (
         <form className="panel p-5 mb-6" onSubmit={(e) => { e.preventDefault(); accion(() => api.guardarConfig(c), "Normas guardadas."); }}>
-          <h2 className="font-bold mb-4">Normas de préstamo</h2>
+          <h2 className="text-lg font-semibold mb-4">Normas de préstamo</h2>
           <div className="grid grid-cols-3 gap-4 mb-4">
             {num("diasPrestamo", "Días de préstamo", 1, 365)}{num("maxPrestamos", "Libros por lector", 1, 100)}{num("maxRenovaciones", "Renovaciones", 0, 50)}
           </div>
@@ -26,8 +26,8 @@ export default function Configuracion() {
           <button className="btn-p">Guardar normas</button>
         </form>)}
       <section className="panel p-5">
-        <h2 className="font-bold mb-2">Copia de seguridad</h2>
-        <p className="text-sm text-gray-600 mb-4">Guarda una copia completa en Descargas. Para restaurarla, cierra la aplicación y sustituye este fichero por la copia:<br /><span className="font-mono text-xs select-text break-all">{inicio?.ruta}</span></p>
+        <h2 className="text-lg font-semibold mb-2">Copia de seguridad</h2>
+        <p className="text-sm text-gray-600 mb-4">Guarda una copia completa en Descargas. Para restaurarla, cierra la aplicación y sustituye este fichero por la copia:<br /><span className="tabular-nums text-xs select-text break-all">{inicio?.ruta}</span></p>
         <button className="btn-s" onClick={() => accion(async () => avisar(`Copia guardada en ${await api.copia()}`))}>Hacer copia ahora</button>
       </section>
     </div>

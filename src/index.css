@@ -1,46 +1,57 @@
+@import "@fontsource-variable/instrument-sans/wght.css";
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 @layer base {
   html, body, #root { height: 100%; }
-  body { @apply bg-gray-50 text-gray-800 antialiased; font-family: "Segoe UI", system-ui, sans-serif; }
+  body { @apply bg-marco text-gray-800 antialiased font-sans; }
+  h1, h2, h3 { word-spacing: 0.06em; }
   :focus-visible { @apply outline-none ring-2 ring-blue-500; }
+  input[type="checkbox"], input[type="radio"] { @apply w-4 h-4 accent-blue-600; }
 }
 @layer components {
-  .campo { @apply w-full border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white; }
-  .btn { @apply inline-flex items-center justify-center gap-1.5 text-sm font-medium px-3.5 py-2 rounded-lg whitespace-nowrap disabled:opacity-50 disabled:cursor-not-allowed; }
-  .btn-p { @apply btn bg-blue-600 hover:bg-blue-700 text-white; }
-  .btn-s { @apply btn bg-white border border-gray-300 hover:bg-gray-100 text-gray-700; }
-  .btn-x { @apply btn bg-red-600 hover:bg-red-700 text-white; }
-  .btn-m { @apply inline-flex items-center gap-1 text-xs font-medium px-2 py-1 rounded-md border border-gray-300 bg-white hover:bg-gray-100 text-gray-700 disabled:opacity-50; }
+  .campo { @apply w-full border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white placeholder:text-gray-400 hover:border-gray-400 disabled:bg-gray-100 disabled:text-gray-500 disabled:border-gray-200; }
+  .campo:focus { @apply outline-none border-blue-600 ring-[3px] ring-blue-500/20; }
+  select.campo { appearance: none; padding-right: 2.1rem; background-repeat: no-repeat; background-position: right 0.7rem center; background-size: 0.85rem;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238792A6' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); }
+  .btn { @apply inline-flex items-center justify-center gap-2 text-sm font-semibold px-3.5 py-2 rounded-lg whitespace-nowrap transition-colors disabled:opacity-50 disabled:cursor-not-allowed; }
+  .btn-p { @apply btn bg-blue-600 enabled:hover:bg-blue-700 text-white; }
+  .btn-s { @apply btn bg-white border border-gray-300 enabled:hover:bg-gray-100 text-gray-700; }
+  .btn-x { @apply btn bg-red-600 enabled:hover:bg-red-700 text-white; }
+  .btn-m { @apply inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1.5 rounded-md bg-gray-100 enabled:hover:bg-gray-200 text-gray-700 transition-colors disabled:opacity-50; }
   .panel { @apply bg-white border border-gray-200 rounded-xl; }
-  .tabla { @apply w-full text-sm; }
-  .tabla th { @apply sticky top-0 bg-gray-100 text-left text-xs font-semibold text-gray-600 px-3 py-2 whitespace-nowrap; }
-  .tabla td { @apply px-3 py-2 border-t border-gray-200 align-top; }
+  .tabla { @apply w-full text-sm; font-variant-numeric: tabular-nums; }
+  .tabla th { @apply sticky top-0 bg-white text-left text-[0.8125rem] font-medium text-gray-500 px-3 first:pl-4 last:pr-4 pt-3.5 pb-2.5 whitespace-nowrap; }
+  .tabla td { @apply px-3 first:pl-4 last:pr-4 py-3 border-t border-gray-200 align-top; }
   .tabla tbody tr:hover { @apply bg-gray-50; }
 }
 
-/* Tema oscuro: se reasignan los grises que usa toda la interfaz. */
+/* Avisos: bajan al aparecer, para que se vean sin tener que buscarlos. */
+@keyframes aviso { from { opacity: 0; transform: translateY(-0.75rem); } }
+.aviso { animation: aviso 0.18s ease-out; }
+@media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation: none !important; transition: none !important; } }
+
+/* Tema oscuro: se reasignan los colores que usa toda la interfaz. */
 .dark { color-scheme: dark; }
-.dark body, .dark .bg-gray-50 { background-color: #131a26; }
-.dark body { color: #dfe5ef; }
-.dark .bg-white, .dark .campo, .dark .panel, .dark .btn-s, .dark .btn-m { background-color: #1c2534; }
-.dark .bg-gray-100, .dark .tabla th { background-color: #273145; }
-.dark .tabla tbody tr:hover, .dark .hover\:bg-gray-50:hover { background-color: #222c3e; }
-.dark .hover\:bg-gray-100:hover, .dark .btn-s:hover, .dark .btn-m:hover, .dark .hover\:bg-gray-200:hover { background-color: #303c53; }
-.dark .text-gray-900, .dark .text-gray-800, .dark .text-gray-700, .dark .btn-s, .dark .btn-m { color: #dfe5ef; }
-.dark .text-gray-600, .dark .text-gray-500, .dark .text-gray-400, .dark .tabla th { color: #a7b3c6; }
-.dark .border-gray-200, .dark .border-gray-300, .dark .panel, .dark .campo, .dark .btn-s, .dark .btn-m, .dark .tabla td { border-color: #38445b; }
+.dark body { background-color: #0c1422; color: #e0e7f2; }
+.dark .bg-gray-50 { background-color: #162135; }
+.dark .bg-white, .dark .campo, .dark .panel, .dark .btn-s, .dark .tabla th { background-color: #1a263b; }
+.dark .bg-gray-100, .dark .btn-m, .dark .bg-slate-100, .dark .campo:disabled { background-color: #26344d; }
+.dark .tabla tbody tr:hover, .dark .hover\:bg-gray-50:hover { background-color: #202d45; }
+.dark .hover\:bg-gray-100:hover, .dark .btn-s:enabled:hover, .dark .btn-m:enabled:hover, .dark .hover\:bg-gray-200:hover { background-color: #32425f; }
+.dark .text-gray-900, .dark .text-gray-800, .dark .text-gray-700, .dark .btn-s, .dark .btn-m, .dark .hover\:text-gray-800:hover { color: #e0e7f2; }
+.dark .text-gray-600, .dark .text-gray-500, .dark .text-gray-400, .dark .tabla th { color: #a3b1c8; }
+.dark .border-slate-200, .dark .border-gray-200, .dark .border-gray-300, .dark .panel, .dark .campo, .dark .btn-s, .dark .tabla td, .dark .divide-gray-200 > * { border-color: #33425d; }
 .dark .text-rose-600 { color: #fb7f94; }
 .dark .text-red-700, .dark .text-red-600 { color: #ff9a90; }
-.dark .text-blue-700 { color: #8ab8ff; }
-.dark .bg-blue-50 { background-color: #1d3152; }
+.dark .text-blue-700 { color: #8db0fb; }
+.dark .bg-blue-50 { background-color: #1c3158; }
 .dark .bg-red-50 { background-color: #43232a; }
 .dark .bg-amber-50 { background-color: #3d3120; }
 .dark .bg-emerald-50 { background-color: #17382f; }
 .dark .text-amber-800 { color: #f5cf87; }
 .dark .text-emerald-800, .dark .text-emerald-700 { color: #8ce0bd; }
 .dark .text-red-800 { color: #ffb3ab; }
+.dark .border-emerald-300 { border-color: #2f7a62; }
 .dark .bg-emerald-100 { background-color: #1d4a3c; }
-.dark .bg-slate-100 { background-color: #273145; }

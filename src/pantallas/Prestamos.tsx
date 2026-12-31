@@ -76,8 +76,8 @@ export default function Prestamos({ lectura }: { lectura: Lectura | null }) {
       <Cabecera titulo="Préstamos" />
       {gestionar && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-6">
-          <section className="panel p-4 space-y-3">
-            <h2 className="font-bold">Prestar</h2>
+          <section className="panel p-5 space-y-3">
+            <h2 className="text-lg font-semibold">Prestar</h2>
             {lector ? (
               <div className="flex items-center gap-3 bg-blue-50 rounded-lg px-3 py-2 text-sm">
                 <span className="flex-1"><b>{lector.nombre} {lector.apellidos}</b> <span className="text-gray-600">{lector.numero} · {lector.prestados} en préstamo</span></span>
@@ -87,16 +87,16 @@ export default function Prestamos({ lectura }: { lectura: Lectura | null }) {
             ) : <BuscarLector onElegir={elegirLector} />}
             {lector && <Campo label="Libro"><Codigo refe={refPrestar} valor={cogido} poner={setCogido} onKeyDown={alPulsar(prestar)} /></Campo>}
           </section>
-          <section className="panel p-4 space-y-3">
-            <h2 className="font-bold">Devolver</h2>
+          <section className="panel p-5 space-y-3">
+            <h2 className="text-lg font-semibold">Devolver</h2>
             <Campo label="Libro"><Codigo refe={refDevolver} valor={devuelto} poner={setDevuelto} onKeyDown={alPulsar(devolver)} /></Campo>
           </section>
         </div>)}
 
-      <div className="flex gap-2 mb-3">
-        <div className="flex gap-1" role="tablist">
+      <div className="flex gap-3 mb-4">
+        <div className="flex gap-1 bg-gray-100 rounded-lg p-1" role="tablist">
           {FILTROS.map(([k, t]) => <button key={k} role="tab" aria-selected={filtro === k} onClick={() => setFiltro(k)}
-            className={`px-3 py-2 rounded-lg text-sm font-medium ${filtro === k ? "bg-blue-600 text-white" : "text-gray-600 hover:bg-gray-200"}`}>{t}</button>)}
+            className={`px-3 py-1.5 rounded-md text-sm font-medium ${filtro === k ? "bg-white text-gray-900 shadow-sm" : "text-gray-600 hover:text-gray-800"}`}>{t}</button>)}
         </div>
         <input className="campo flex-1" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar por libro o lector" aria-label="Buscar préstamos" />
       </div>
@@ -106,7 +106,7 @@ export default function Prestamos({ lectura }: { lectura: Lectura | null }) {
             <thead><tr><th>Libro</th><th>Lector</th><th>Prestado</th><th>Vence</th>{filtro === "historial" ? <th>Devuelto</th> : gestionar && <th></th>}</tr></thead>
             <tbody>{datos.filas.map((p) => (
               <tr key={p.id}>
-                <td>{p.titulo} <span className="font-mono text-xs text-gray-500">{p.codigo}</span></td>
+                <td>{p.titulo} <span className="tabular-nums text-xs text-gray-500">{p.codigo}</span></td>
                 <td>{p.lector} <span className="text-xs text-gray-500">{p.numero}</span></td>
                 <td>{fecha(p.fecha)}</td>
                 <td>{p.vencido ? <Chip color="rojo">{fecha(p.vence)}</Chip> : fecha(p.vence)}{p.renovaciones > 0 && <span className="block text-xs text-gray-500">{p.renovaciones === 1 ? "1 renovación" : `${p.renovaciones} renovaciones`}</span>}</td>
@@ -124,7 +124,7 @@ export default function Prestamos({ lectura }: { lectura: Lectura | null }) {
         <Modal titulo="¿Qué ejemplar se lleva?" onCerrar={() => setIguales([])} ancho="max-w-lg">
           <p className="text-sm text-gray-600 mb-3">Hay {iguales.length} iguales libres. Lee la etiqueta del que se lleva o elígelo por su código.</p>
           <input className="campo mb-3" autoFocus placeholder="Lee la etiqueta (E000001)" aria-label="Etiqueta del ejemplar" onKeyDown={alPulsar(prestar)} />
-          <ul className="flex flex-wrap gap-2">{iguales.map((c) => <li key={c}><button className="btn-s font-mono" onClick={() => prestar(c)}>{c}</button></li>)}</ul>
+          <ul className="flex flex-wrap gap-2">{iguales.map((c) => <li key={c}><button className="btn-s tabular-nums" onClick={() => prestar(c)}>{c}</button></li>)}</ul>
         </Modal>)}
       {elegir.length > 0 && (
         <Modal titulo="¿Quién lo devuelve?" onCerrar={() => setElegir([])} ancho="max-w-lg">

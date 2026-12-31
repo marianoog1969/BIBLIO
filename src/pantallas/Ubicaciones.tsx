@@ -20,7 +20,7 @@ export default function Ubicaciones() {
   const borrar = async (que: string, sala: string, estante: string | null, balda: string | null) => {
     if (await confirmar(`¿Eliminar ${que}?`) && await accion(() => api.borrarUbicacion(sala, estante, balda), "Ubicación eliminada.")) recargar();
   };
-  const icono = "p-1 rounded text-gray-500 hover:text-gray-800 hover:bg-gray-100";
+  const icono = "p-1 rounded text-gray-500 hover:text-gray-800 hover:bg-gray-200";
   return (
     <>
       <Cabecera titulo="Ubicaciones" />
@@ -28,7 +28,7 @@ export default function Ubicaciones() {
         e.preventDefault();
         if (await accion(() => api.crearUbicaciones(f.sala, f.estantes, f.baldas), "Ubicaciones creadas.")) { setF((a) => ({ ...a, estantes: "" })); recargar(); }
       }}>
-        <h2 className="font-bold mb-3">Añadir estantes y baldas</h2>
+        <h2 className="text-lg font-semibold mb-3">Añadir estantes y baldas</h2>
         <div className="grid grid-cols-[2fr_2fr_2fr_auto] gap-4 items-end">
           <Campo label="Sala"><input className="campo" required maxLength={40} list="salas" value={f.sala} onChange={(e) => setF({ ...f, sala: e.target.value })} placeholder="A" /></Campo>
           <Campo label="Estantes"><input className="campo" value={f.estantes} onChange={(e) => setF({ ...f, estantes: e.target.value })} placeholder="1-6" /></Campo>
@@ -42,8 +42,8 @@ export default function Ubicaciones() {
       {sitios?.length === 0 && <div className="panel"><Vacio>Todavía no hay ubicaciones. Añade la primera sala con sus estantes y baldas.</Vacio></div>}
       {agrupar(sitios ?? [], "sala").map(([sala, enSala]) => (
         <section key={sala} className="panel mb-4 overflow-hidden" aria-label={`Sala ${sala}`}>
-          <header className="flex items-center gap-2 px-4 py-3 bg-gray-100">
-            <h2 className="font-bold">Sala {sala}</h2><span className="text-sm text-gray-500 mr-auto">{cuenta(suma(enSala))}</span>
+          <header className="flex items-center gap-2 px-4 py-3 border-b border-gray-200">
+            <h2 className="text-lg font-semibold">Sala {sala}</h2><span className="text-sm text-gray-500 mr-auto">{cuenta(suma(enSala))}</span>
             <button className={icono} title="Cambiar nombre" aria-label={`Cambiar nombre de la sala ${sala}`} onClick={() => setNombre({ sala, estante: null })}><Pencil className="w-4 h-4" /></button>
             <button className={icono} title="Eliminar sala" aria-label={`Eliminar la sala ${sala}`} onClick={() => borrar(`la sala ${sala} con todos sus estantes`, sala, null, null)}><Trash2 className="w-4 h-4" /></button>
           </header>
@@ -53,7 +53,7 @@ export default function Ubicaciones() {
                 <span className="w-40 shrink-0 font-medium">Estante {estante}</span>
                 <span className="flex flex-wrap gap-1.5 flex-1">
                   {baldas.filter((b) => b.balda).map((b) => (
-                    <span key={b.balda} className="inline-flex items-center gap-1 border border-gray-200 rounded-md pl-2 pr-0.5 py-0.5" title={cuenta(b.ejemplares)}>
+                    <span key={b.balda} className="inline-flex items-center gap-1 bg-gray-100 rounded-md pl-2.5 pr-0.5 py-0.5" title={cuenta(b.ejemplares)}>
                       Balda {b.balda} <span className="text-gray-500 tabular-nums">({b.ejemplares})</span>
                       <button className={icono} aria-label={`Eliminar la balda ${b.balda} del estante ${estante}`} onClick={() => borrar(`la balda ${b.balda} del estante ${estante}`, sala, estante, b.balda)}><X className="w-3 h-3" /></button>
                     </span>))}

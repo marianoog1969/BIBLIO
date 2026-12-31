@@ -12,33 +12,33 @@ export function Modal({ titulo, onCerrar, children, ancho = "max-w-2xl" }: { tit
     return () => window.removeEventListener("keydown", f);
   }, []);
   return (
-    <div className="fixed inset-0 z-[100] bg-black/50 flex items-center justify-center p-6" data-modal>
-      <div role="dialog" aria-modal="true" aria-label={titulo} className={`bg-white rounded-xl shadow-2xl w-full ${ancho} max-h-full flex flex-col`}>
-        <header className="flex items-center justify-between px-6 py-4 border-b border-gray-200">
-          <h2 className="text-lg font-bold">{titulo}</h2>
-          <button type="button" onClick={onCerrar} aria-label="Cerrar" className="p-1 rounded text-gray-500 hover:text-gray-800"><X className="w-5 h-5" /></button>
+    <div className="fixed inset-0 z-[100] bg-cis-noche/60 flex items-center justify-center p-6" data-modal>
+      <div role="dialog" aria-modal="true" aria-label={titulo} className={`bg-white rounded-2xl shadow-2xl w-full ${ancho} max-h-full flex flex-col`}>
+        <header className="flex items-center justify-between px-6 pt-5 pb-1">
+          <h2 className="text-xl font-semibold">{titulo}</h2>
+          <button type="button" onClick={onCerrar} aria-label="Cerrar" className="p-1.5 -mr-1.5 rounded-lg text-gray-500 hover:text-gray-800 hover:bg-gray-100"><X className="w-5 h-5" /></button>
         </header>
-        <div className="overflow-y-auto p-6">{children}</div>
+        <div className="overflow-y-auto px-6 pb-6 pt-4">{children}</div>
       </div>
     </div>
   );
 }
 
 export function Campo({ label, children, className = "" }: { label: string; children: ReactNode; className?: string }) {
-  return <label className={`block ${className}`}><span className="block text-xs font-semibold text-gray-600 mb-1">{label}</span>{children}</label>;
+  return <label className={`block ${className}`}><span className="block text-[0.8125rem] font-medium text-gray-600 mb-1.5">{label}</span>{children}</label>;
 }
 
 export function Cabecera({ titulo, children }: { titulo: string; children?: ReactNode }) {
-  return <div className="flex items-center gap-3 flex-wrap mb-4"><h1 className="text-2xl font-bold mr-auto">{titulo}</h1>{children}</div>;
+  return <div className="flex items-center gap-2.5 flex-wrap mb-6 min-h-[2.375rem]"><h1 className="text-[1.75rem] leading-tight font-semibold mr-auto">{titulo}</h1>{children}</div>;
 }
 
 export function Vacio({ children }: { children: ReactNode }) {
-  return <p className="p-8 text-center text-sm text-gray-500">{children}</p>;
+  return <p className="px-6 py-12 text-center text-sm text-gray-500">{children}</p>;
 }
 
 export function Chip({ color, children }: { color: "verde" | "rojo" | "ambar" | "gris"; children: ReactNode }) {
   const c = { verde: "bg-emerald-50 text-emerald-800", rojo: "bg-red-50 text-red-800", ambar: "bg-amber-50 text-amber-800", gris: "bg-gray-100 text-gray-600" }[color];
-  return <span className={`inline-block text-xs font-medium px-2 py-0.5 rounded-full whitespace-nowrap ${c}`}>{children}</span>;
+  return <span className={`inline-block text-xs font-medium px-2 py-0.5 rounded-md whitespace-nowrap ${c}`}>{children}</span>;
 }
 
 /** Aviso cuando la lista está recortada. */
