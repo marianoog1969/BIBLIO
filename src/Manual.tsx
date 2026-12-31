@@ -1,0 +1,81 @@
+// Manual.tsx — manual de ayuda embebido (Tailwind). Se actualiza en cada versión.
+
+import { useState } from "react";
+
+interface Seccion {
+  id: string;
+  titulo: string;
+  contenido: React.ReactNode;
+}
+
+const SECCIONES: Seccion[] = [
+  { id: "introduccion", titulo: "Introducción", contenido: <>
+    <p>Biblioteca lleva el catálogo de libros, las fichas de los lectores y los préstamos. Funciona en un solo ordenador y guarda todo en el fichero <b>biblioteca.db</b>, junto al programa.</p>
+    <p>Solo necesita internet para descargar los datos de los libros. Lo demás funciona sin conexión.</p></> },
+  { id: "acceso", titulo: "Acceso y permisos", contenido: <>
+    <p>La primera vez, la aplicación pide crear el usuario principal, el <b>superadmin</b>, que puede hacer todo. Guarda bien esa contraseña: no se puede recuperar.</p>
+    <p>Los demás usuarios se crean en <b>Usuarios</b>, con una contraseña provisional que cambiarán al entrar. Tras cinco intentos fallidos hay que esperar un minuto.</p>
+    <ul><li><b>Administrador:</b> todo, salvo cambiar los permisos de los roles.</li><li><b>Gestión:</b> libros, lectores, préstamos e informes.</li><li><b>Consulta:</b> solo ver libros.</li></ul>
+    <p>En <b>Roles y permisos</b> se ajusta lo que puede hacer cada rol o se crean otros.</p></> },
+  { id: "lector", titulo: "Lector de códigos", contenido: <>
+    <p>Sirve cualquier lector USB o Bluetooth que funcione como un teclado y envíe <b>Intro</b> al final, que es lo habitual. No hay que instalar nada.</p>
+    <ul>
+      <li><b>En un campo de código:</b> el código entra en ese campo.</li>
+      <li><b>En Préstamos, con el cursor fuera de los campos:</b> si lees un carné, elige a ese lector. Si lees un libro, lo presta al lector elegido o, si no hay ninguno, lo devuelve.</li>
+      <li><b>En las demás pantallas, con el cursor fuera de los campos:</b> abre la ficha del lector o del libro. Si el libro no está, empieza el alta.</li>
+    </ul>
+    <p>El QR de los carnés solo lo leen los lectores 2D. El código de barras lo leen todos.</p>
+    <p>Si al leer no pasa nada, abre el Bloc de notas y lee un libro. Deben aparecer 13 cifras y un salto de línea. Si falta el salto, actívalo con el manual del lector (suele llamarse «sufijo Enter» o «CR»).</p></> },
+  { id: "libros", titulo: "Libros", contenido: <>
+    <p><b>Añadir libro:</b> lee el código de barras. Los datos se descargan de la Biblioteca Nacional de España y, si no lo tiene, de Open Library. Revísalos y guarda. Si el libro no lleva ISBN, busca por título y autor o rellena los datos a mano.</p>
+    <p><b>Alta en serie:</b> para muchos libros. Lee un código tras otro sin esperar; cada libro se guarda solo.</p>
+    <p><b>Ejemplares:</b> cada copia física tiene su código, como E000001. Si tienes varias copias, añádelas en la ficha del libro. Ahí también se marcan como extraviadas o de baja.</p>
+    <p><b>Libros iguales:</b> comparten ISBN, así que se distinguen por su etiqueta. En <b>Etiquetas</b> se crea un PDF para hojas de 24 (70 × 37 mm) con el título, la signatura y el código de cada ejemplar. Pega la etiqueta que corresponda en cada copia y léela al prestar y al devolver.</p>
+    <p>Un libro que se ha prestado alguna vez no se puede eliminar, para no perder el historial: da de baja sus ejemplares.</p></> },
+  { id: "ubicacion", titulo: "Ubicación", contenido: <>
+    <p>Cada ejemplar tiene su <b>sala</b>, su <b>estante</b> y su <b>balda</b>. Puedes usar números o nombres, y dejar en blanco lo que no uses. La signatura es aparte y es la misma para todas las copias del libro.</p>
+    <ul>
+      <li><b>Al dar de alta:</b> rellena la ubicación una vez. La aplicación la recuerda para los libros siguientes, también en el alta en serie.</li>
+      <li><b>Libros ya dados de alta:</b> pulsa <b>Colocar</b>, indica una balda y lee los libros que hay en ella.</li>
+      <li><b>Un solo ejemplar:</b> cámbialo en la ficha del libro, con el botón <b>Ubicación</b>.</li>
+    </ul>
+    <p>En Libros puedes filtrar por ubicación. Al devolver un libro, el aviso dice dónde colocarlo. En Informes, el <b>inventario por ubicación</b> sirve para repasar las estanterías.</p></> },
+  { id: "lectores", titulo: "Lectores", contenido: <>
+    <p>Solo el nombre es obligatorio. El número de lector se asigna solo si lo dejas vacío. Si escribes un DNI o NIE, se comprueba la letra.</p>
+    <p><b>Carnés:</b> el botón crea un PDF con los que faltan por imprimir. También se puede sacar uno suelto desde la ficha del lector. Si cambias el número de un lector, imprime su carné otra vez.</p>
+    <p>Un lector inactivo conserva su historial, pero no puede llevarse libros.</p></> },
+  { id: "prestamos", titulo: "Préstamos", contenido: <>
+    <p><b>Prestar:</b> lee el carné, o busca al lector por su nombre, y lee los libros uno tras otro. Para atender a otra persona, lee su carné.</p>
+    <p>Si lees el ISBN y hay varios ejemplares iguales libres, la aplicación pregunta cuál se lleva.</p>
+    <p><b>Devolver:</b> lee el libro. Si varios lectores tienen el mismo título, la aplicación pregunta quién lo devuelve.</p>
+    <p><b>Renovar:</b> el plazo vuelve a contar desde hoy.</p>
+    <p>Los días de préstamo, los libros por lector y las renovaciones se fijan en <b>Configuración</b>. De entrada son 21 días, 3 libros y 2 renovaciones.</p></> },
+  { id: "informes", titulo: "Informes", contenido: <p>Cada listado sale en PDF con el membrete oficial, en Excel o en CSV. Se guarda en Descargas y se abre solo.</p> },
+  { id: "copias", titulo: "Copias de seguridad", contenido: <>
+    <p>En <b>Configuración</b>, «Hacer copia ahora» guarda una copia completa en Descargas. Llévala después a otro sitio, como un USB o una carpeta de red.</p>
+    <p>Para restaurarla, cierra la aplicación y pon la copia en el lugar de <b>biblioteca.db</b>, con ese mismo nombre.</p></> },
+  { id: "accesibilidad", titulo: "Letra y tema", contenido: <p>El tamaño de letra se cambia con las tres «A» del menú o con <b>Ctrl +</b>, <b>Ctrl −</b> y <b>Ctrl 0</b>. El botón de la luna activa el tema oscuro.</p> },
+];
+
+export default function Manual() {
+  const [activa, setActiva] = useState(SECCIONES[0].id);
+  const seccion = SECCIONES.find((s) => s.id === activa)!;
+
+  return (
+    <div className="flex gap-4 h-full">
+      <nav className="w-56 border-r border-gray-200 pr-3 overflow-y-auto">
+        {SECCIONES.map((s) => (
+          <button key={s.id} onClick={() => setActiva(s.id)}
+            className={`block w-full text-left px-2 py-1.5 rounded-md text-sm ${
+              s.id === activa ? "bg-blue-600 text-white" : "text-gray-800 hover:bg-gray-100"}`}>
+            {s.titulo}
+          </button>
+        ))}
+      </nav>
+      <article className="flex-1 overflow-y-auto pr-2 max-w-2xl text-sm leading-relaxed space-y-3 [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:space-y-1.5">
+        <h2 className="text-xl font-bold">{seccion.titulo}</h2>
+        {seccion.contenido}
+      </article>
+    </div>
+  );
+}

@@ -1,0 +1,34 @@
+[package]
+name = "biblioteca"
+version = "1.2.0"
+description = "Gestión de biblioteca: libros, lectores y préstamos"
+authors = ["Servicio de Informática CIS Guillermo Miranda de Murcia"]
+edition = "2021"
+
+[lib]
+name = "biblioteca_lib"
+crate-type = ["rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+rusqlite = { version = "0.32", features = ["bundled", "functions"] }
+argon2 = { version = "0.5", features = ["std"] }
+# native-tls: en Windows usa los certificados y el proxy del sistema (red corporativa).
+reqwest = { version = "0.12", default-features = false, features = ["blocking", "json", "native-tls", "charset", "system-proxy"] }
+roxmltree = "0.20"
+rust_xlsxwriter = "0.79"
+deunicode = "1"
+chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
+dirs = "5"
+flate2 = "1"
+png = "0.17"
+qrcode = { version = "0.14", default-features = false }
+
+[profile.release]
+strip = true
+lto = "thin"
