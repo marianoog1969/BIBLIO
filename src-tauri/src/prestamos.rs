@@ -232,6 +232,9 @@ mod tests {
         c.execute("UPDATE prestamos SET vence = '2020-01-01' WHERE id = 1", []).unwrap();
         assert!(hacer_prestamo(&c, a, "E000004", "u").unwrap_err().contains("vencidos"));
         assert_eq!(buscar(&c, "vencidos", "", None, None).unwrap().total, 1);
+        let con = |s: &str| crate::libros::buscar_en(&c, "", None, s, None).unwrap().filas.into_iter().map(|l| l.disponibles).collect::<Vec<_>>();
+        assert!(!con("disponibles").is_empty() && con("disponibles").iter().all(|n| *n > 0));
+        assert!(!con("prestados").is_empty() && con("prestados").len() <= con("").len());
         // «proximos» va de hoy a dentro de siete días, ambos incluidos, y no mezcla los vencidos.
         let (id, antes): (i64, String) = c.query_row("SELECT id, vence FROM prestamos WHERE devuelto IS NULL ORDER BY vence LIMIT 1", [], |r| Ok((r.get(0)?, r.get(1)?))).unwrap();
         for (d, esperado) in [(-1, false), (0, true), (7, true), (8, false)] {

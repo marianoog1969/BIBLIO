@@ -24,7 +24,7 @@ export function CamposLugar({ valor, poner, sitios, autoFocus = false }: { valor
   const perdida = sitios !== null && hayLugar(valor) && !sitios.some((s) => s.sala === valor.sala && (!valor.estante || s.estante === valor.estante) && (!valor.balda || s.balda === valor.balda));
   useEffect(() => { if (perdida) poner(LUGAR_VACIO); }, [perdida]); // eslint-disable-line
   if (!sitios) return null;
-  if (sitios.length === 0) return <p className="text-sm text-gray-600">Para elegir sala, estante y balda, créalos antes en el menú <b>Ubicaciones</b>.</p>;
+  if (sitios.length === 0) return <p className="text-sm text-gray-600">Para elegir sala, estante y balda, créalos antes en <b>Ajustes</b>, <b>Ubicaciones</b>.</p>;
 
   const estantesDe = (sala: string) => unicos(sitios.filter((s) => s.sala === sala).map((s) => s.estante));
   const baldasDe = (sala: string, estante: string) => unicos(sitios.filter((s) => s.sala === sala && s.estante === estante).map((s) => s.balda));

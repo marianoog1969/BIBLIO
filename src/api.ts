@@ -43,7 +43,7 @@ export const desdeCatalogo = (f: FichaCatalogo): Libro => ({ ...LIBRO_VACIO, ...
 export const api = {
   buscarIsbn: (codigo: string) => invoke<FichaCatalogo[]>("buscar_isbn_catalogo", { codigo }),
   buscarTexto: (texto: string) => invoke<FichaCatalogo[]>("buscar_texto_catalogo", { texto }),
-  libros: (q: string, lugar: Lugar | null = null) => invoke<Pagina<Libro>>("listar_libros", { q, lugar }),
+  libros: (q: string, lugar: Lugar | null = null, situacion = "") => invoke<Pagina<Libro>>("listar_libros", { q, lugar, situacion }),
   sitios: () => invoke<Sitio[]>("listar_sitios"),
   crearUbicaciones: (sala: string, estantes: string, baldas: string) => invoke<number>("crear_ubicaciones", { sala, estantes, baldas }),
   borrarUbicacion: (sala: string, estante: string | null, balda: string | null) => invoke<void>("borrar_ubicacion", { sala, estante, balda }),

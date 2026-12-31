@@ -1,7 +1,7 @@
 {
   "name": "biblioteca",
   "private": true,
-  "version": "1.5.1",
+  "version": "1.6.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -9,7 +9,7 @@
     "tauri": "tauri"
   },
   "dependencies": {
-    "@fontsource-variable/instrument-sans": "^6.0.1",
+    "@fontsource-variable/hanken-grotesk": "^6.0.2",
     "@tauri-apps/api": "^2.13.0",
     "lucide-react": "^0.469.0",
     "react": "^18.3.1",

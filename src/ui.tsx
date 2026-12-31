@@ -1,6 +1,6 @@
 // ui.tsx — piezas comunes de la interfaz.
-import { ReactNode, useCallback, useEffect, useRef, useState } from "react";
-import { X } from "lucide-react";
+import { InputHTMLAttributes, ReactNode, RefObject, useCallback, useEffect, useRef, useState } from "react";
+import { LucideIcon, X } from "lucide-react";
 import { useToast } from "./store/toast";
 
 export function Modal({ titulo, onCerrar, children, ancho = "max-w-2xl" }: { titulo: string; onCerrar: () => void; children: ReactNode; ancho?: string }) {
@@ -12,7 +12,7 @@ export function Modal({ titulo, onCerrar, children, ancho = "max-w-2xl" }: { tit
     return () => window.removeEventListener("keydown", f);
   }, []);
   return (
-    <div className="fixed inset-0 z-[100] bg-cis-noche/60 flex items-center justify-center p-6" data-modal>
+    <div className="fixed inset-0 z-[100] bg-tinta/60 flex items-center justify-center p-6" data-modal>
       <div role="dialog" aria-modal="true" aria-label={titulo} className={`bg-white rounded-2xl shadow-2xl w-full ${ancho} max-h-full flex flex-col`}>
         <header className="flex items-center justify-between px-6 pt-5 pb-1">
           <h2 className="text-xl font-semibold">{titulo}</h2>
@@ -30,6 +30,16 @@ export function Campo({ label, children, className = "" }: { label: string; chil
 
 export function Cabecera({ titulo, children }: { titulo: string; children?: ReactNode }) {
   return <div className="flex items-center gap-2.5 flex-wrap mb-6 min-h-[2.375rem]"><h1 className="text-[1.75rem] leading-tight font-semibold mr-auto">{titulo}</h1>{children}</div>;
+}
+
+/** El campo grande de cada pantalla. `destacado`: el del mostrador, siempre listo para leer códigos. */
+export function Buscador({ icono: Icono, nota, destacado = false, refe, ...props }: { icono: LucideIcon; nota?: string; destacado?: boolean; refe?: RefObject<HTMLInputElement> } & InputHTMLAttributes<HTMLInputElement>) {
+  return (
+    <span className="relative block flex-1">
+      <Icono className="w-6 h-6 absolute left-5 top-1/2 -translate-y-1/2 text-marca-600" />
+      <input ref={refe} {...props} className={`w-full h-16 pl-[3.75rem] rounded-2xl bg-gray-100 border-2 text-lg placeholder:text-gray-500 focus:outline-none focus:border-marca-600 focus:ring-0 ${destacado ? "border-marca-600/40" : "border-transparent"} ${nota ? "pr-40" : "pr-5"}`} />
+      {nota && <span className="absolute right-5 top-1/2 -translate-y-1/2 text-sm font-semibold text-marca-700">{nota}</span>}
+    </span>);
 }
 
 export function Vacio({ children }: { children: ReactNode }) {

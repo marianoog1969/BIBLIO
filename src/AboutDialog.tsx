@@ -15,7 +15,7 @@ export default function AboutDialog({ abierto, onCerrar, onManual }: AboutDialog
 
   return (
     <div role="dialog" aria-modal="true" aria-label="Acerca de" onClick={onCerrar}
-      className="fixed inset-0 z-[1000] flex items-center justify-center bg-cis-noche/60">
+      className="fixed inset-0 z-[1000] flex items-center justify-center bg-tinta/60">
       <div onClick={(e) => e.stopPropagation()}
         className="bg-white rounded-2xl p-6 min-w-80 max-w-md shadow-2xl">
         <img src={logo} alt="" className="w-14 h-14 mb-4" />

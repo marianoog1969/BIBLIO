@@ -209,9 +209,9 @@ mod tests {
         // Cada copia, en su sitio; el estante 2 va antes que el 10.
         let textos: Vec<String> = sitios(&c).unwrap().into_iter().filter(|s| s.ejemplares > 0).map(|s| s.texto).collect();
         assert_eq!(textos, ["Sala A · Estante 2 · Balda 1", "Sala A · Estante 10 · Balda 1", "Sala B · Estante 1 · Balda 4"]);
-        assert_eq!(libros::buscar_en(&c, "", Some(&u("A", "2", "1")), None).unwrap().total, 1);
-        assert_eq!(libros::buscar_en(&c, "sombra", Some(&u("A", "2", "1")), None).unwrap().total, 0);
-        assert_eq!(libros::buscar_en(&c, "", Some(&u("A", "10", "1")), None).unwrap().filas[0].id, Some(a));
+        assert_eq!(libros::buscar_en(&c, "", Some(&u("A", "2", "1")), "", None).unwrap().total, 1);
+        assert_eq!(libros::buscar_en(&c, "sombra", Some(&u("A", "2", "1")), "", None).unwrap().total, 0);
+        assert_eq!(libros::buscar_en(&c, "", Some(&u("A", "10", "1")), "", None).unwrap().filas[0].id, Some(a));
         assert_eq!(libros::buscar(&c, "", None).unwrap().filas[0].ubicaciones.len(), 2);
 
         // La copia nueva propone el sitio de la última; al devolver se dice dónde va.

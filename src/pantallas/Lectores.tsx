@@ -1,12 +1,12 @@
 import { useEffect, useState } from "react";
-import { IdCard, Plus } from "lucide-react";
+import { IdCard, Plus, Search } from "lucide-react";
 import { api, fecha, Lector, LECTOR_VACIO, Pagina, Prestamo } from "../api";
 import { Lectura } from "../App";
 import { useToast } from "../store/toast";
 import { ImprimirCarnes } from "./Imprimir";
 import { puede } from "../store/auth";
 import { useConfirm } from "../store/confirm";
-import { Cabecera, Campo, Chip, Modal, Recorte, useAccion, useDatos, Vacio } from "../ui";
+import { Buscador, Campo, Chip, Modal, Recorte, useAccion, useDatos, Vacio } from "../ui";
 
 export default function Lectores({ lectura }: { lectura: Lectura | null }) {
   const [q, setQ] = useState("");
@@ -19,22 +19,23 @@ export default function Lectores({ lectura }: { lectura: Lectura | null }) {
   useEffect(() => { if (lectura) accion(async () => { const l = await api.lectorPorNumero(lectura.codigo); if (l) setSel(l); }); }, [lectura]); // eslint-disable-line
   return (
     <>
-      <Cabecera titulo="Lectores">
-        {puede("lectores.editar") && <button className="btn-s" onClick={() => setCarnes(true)}><IdCard className="w-4 h-4" />Carnés</button>}
-        {puede("lectores.editar") && <button className="btn-p" onClick={() => setSel(LECTOR_VACIO)}><Plus className="w-4 h-4" />Añadir lector</button>}
-      </Cabecera>
-      <div className="flex items-center gap-4 mb-4">
-        <input className="campo flex-1" autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="Nombre, apellidos, número o documento" aria-label="Buscar lectores"
+      <h1 className="sr-only">Lectores</h1>
+      <div className="flex gap-3.5 mb-5">
+        <Buscador icono={Search} autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="Busca un lector o lee su carné" aria-label="Buscar lectores"
           onKeyDown={(e) => { if (e.key === "Enter" && q.trim()) accion(async () => { const l = await api.lectorPorNumero(q); if (l) { setSel(l); setQ(""); } }); }} />
-        <label className="text-sm flex items-center gap-2"><input type="checkbox" checked={todos} onChange={(e) => setTodos(e.target.checked)} />Incluir inactivos</label>
+        {puede("lectores.editar") && <button className="btn-g" onClick={() => setSel(LECTOR_VACIO)}><Plus className="w-5 h-5" />Añadir lector</button>}
       </div>
-      <div className="panel overflow-hidden">
+      <div className="flex items-center gap-2 mb-3">
+        {([[false, "Activos"], [true, "Todos"]] as const).map(([v, t]) => <button key={t} className="chip" aria-pressed={todos === v} onClick={() => setTodos(v)}>{t}{todos === v && datos && <span className="opacity-70">{datos.total}</span>}</button>)}
+        {puede("lectores.editar") && <button className="chip ml-auto" onClick={() => setCarnes(true)}><IdCard className="w-4 h-4" />Carnés</button>}
+      </div>
+      <div>
         {datos && (datos.total === 0 ? <Vacio>{q ? "Ningún lector coincide con la búsqueda." : "Todavía no hay lectores."}</Vacio> : (
           <table className="tabla">
             <thead><tr><th>Lector</th><th>Número</th><th>Documento</th><th>Teléfono</th><th>Préstamos</th></tr></thead>
             <tbody>{datos.filas.map((l) => (
               <tr key={l.id} className="cursor-pointer" onClick={() => setSel(l)}>
-                <td><button className="font-medium hover:underline text-left">{l.apellidos ? `${l.apellidos}, ${l.nombre}` : l.nombre}</button> {!l.activo && <Chip color="gris">Inactivo</Chip>}</td>
+                <td><button className="font-semibold hover:underline text-left">{l.apellidos ? `${l.apellidos}, ${l.nombre}` : l.nombre}</button> {!l.activo && <Chip color="gris">Inactivo</Chip>}</td>
                 <td className="tabular-nums">{l.numero}</td><td>{l.documento}</td><td>{l.telefono}</td>
                 <td>{l.prestados} {l.vencidos > 0 && <Chip color="rojo">{l.vencidos} {l.vencidos === 1 ? "vencido" : "vencidos"}</Chip>}</td>
               </tr>))}</tbody>

@@ -48,10 +48,11 @@ fn fila(r: &Row) -> rusqlite::Result<Libro> {
 }
 
 /// Cada palabra debe aparecer en algún campo. Sin `limite` devuelve todo (informes).
-pub fn buscar(c: &Connection, q: &str, limite: Option<i64>) -> Result<Pagina<Libro>, String> { buscar_en(c, q, None, limite) }
+pub fn buscar(c: &Connection, q: &str, limite: Option<i64>) -> Result<Pagina<Libro>, String> { buscar_en(c, q, None, "", limite) }
 
 /// Igual, pero solo libros con algún ejemplar en uso en ese sitio (vacío = sin ubicar).
-pub fn buscar_en(c: &Connection, q: &str, lugar: Option<&Ubicacion>, limite: Option<i64>) -> Result<Pagina<Libro>, String> {
+/// estado: "disponibles" (queda alguno en la sala), "prestados" (hay alguno fuera) o "" (todos).
+pub fn buscar_en(c: &Connection, q: &str, lugar: Option<&Ubicacion>, estado: &str, limite: Option<i64>) -> Result<Pagina<Libro>, String> {
     // Un ISBN con guiones o de 10 cifras se busca por su forma normalizada.
     let mut palabras: Vec<String> = match isbn::normalizar(q) {
         Ok(i) => vec![db::patron(&i)],
@@ -65,6 +66,12 @@ pub fn buscar_en(c: &Connection, q: &str, lugar: Option<&Ubicacion>, limite: Opt
         let n = palabras.len();
         donde.push_str(&format!(" AND EXISTS (SELECT 1 FROM ejemplares e WHERE e.libro_id = l.id AND e.estado = 'activo' AND e.sala = ?{} AND e.estante = ?{} AND e.balda = ?{})", n + 1, n + 2, n + 3));
         palabras.extend([u.sala.clone(), u.estante.clone(), u.balda.clone()]);
+    }
+    let abierto = "EXISTS (SELECT 1 FROM prestamos p WHERE p.ejemplar_id = e.id AND p.devuelto IS NULL)";
+    match estado {
+        "disponibles" => donde.push_str(&format!(" AND EXISTS (SELECT 1 FROM ejemplares e WHERE e.libro_id = l.id AND e.estado = 'activo' AND NOT {abierto})")),
+        "prestados" => donde.push_str(&format!(" AND EXISTS (SELECT 1 FROM ejemplares e WHERE e.libro_id = l.id AND {abierto})")),
+        _ => {}
     }
     let total = c.query_row(&format!("SELECT COUNT(*) FROM libros l WHERE {donde}"), rusqlite::params_from_iter(&palabras), |r| r.get(0)).map_err(db::err)?;
     let mut st = c.prepare(&format!("SELECT {CAMPOS} FROM libros l WHERE {donde} ORDER BY norm(l.titulo), l.id LIMIT {}", limite.unwrap_or(-1))).map_err(db::err)?;
@@ -168,9 +175,9 @@ pub fn cambiar_estado(c: &Connection, id: i64, nuevo: &str, quien: &str) -> Resu
 }
 
 #[tauri::command]
-pub fn listar_libros(estado: State<Estado>, q: String, lugar: Option<Ubicacion>) -> Result<Pagina<Libro>, String> {
+pub fn listar_libros(estado: State<Estado>, q: String, lugar: Option<Ubicacion>, situacion: String) -> Result<Pagina<Libro>, String> {
     let (c, _) = estado.autorizar("libros.ver")?;
-    buscar_en(&c, &q, lugar.as_ref(), Some(LIMITE))
+    buscar_en(&c, &q, lugar.as_ref(), &situacion, Some(LIMITE))
 }
 
 #[tauri::command]

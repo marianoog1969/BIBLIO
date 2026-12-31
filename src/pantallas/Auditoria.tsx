@@ -16,7 +16,7 @@ export default function Auditoria() {
         <Campo label="Desde"><input type="date" className="campo" value={f.desde} onChange={(e) => setF({ ...f, desde: e.target.value })} /></Campo>
         <Campo label="Hasta"><input type="date" className="campo" value={f.hasta} onChange={(e) => setF({ ...f, hasta: e.target.value })} /></Campo>
       </div>
-      <div className="panel overflow-hidden">
+      <div>
         {datos && (datos.length === 0 ? <Vacio>No hay registros con ese filtro.</Vacio> : (
           <table className="tabla"><thead><tr><th>Fecha</th><th>Usuario</th><th>Acción</th><th>Detalle</th></tr></thead>
             <tbody>{datos.map((e, i) => <tr key={i}><td className="whitespace-nowrap">{fecha(e.fecha)} {e.fecha.slice(11, 16)}</td><td>{e.usuario}</td><td>{e.accion}</td><td>{e.detalle}</td></tr>)}</tbody></table>))}

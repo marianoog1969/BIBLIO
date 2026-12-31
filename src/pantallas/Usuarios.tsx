@@ -14,7 +14,7 @@ export default function Usuarios() {
   return (
     <>
       <Cabecera titulo="Usuarios"><button className="btn-p" disabled={!roles} onClick={() => setSel({ id: null, usuario: "", nombre: "", rolId: roles?.find((r) => r.nombre === "Consulta")?.id ?? roles![0].id, activo: true, password: "" })}><Plus className="w-4 h-4" />Añadir usuario</button></Cabecera>
-      <div className="panel overflow-hidden"><table className="tabla">
+      <div><table className="tabla">
         <thead><tr><th>Usuario</th><th>Nombre</th><th>Rol</th><th>Estado</th></tr></thead>
         <tbody>{lista?.map((u) => (
           <tr key={u.id} className="cursor-pointer" onClick={() => setSel({ ...u, password: "" })}>

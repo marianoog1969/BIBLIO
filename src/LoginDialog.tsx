@@ -60,8 +60,8 @@ export default function LoginDialog({ onAutenticado }: LoginDialogProps) {
   return (
     <div className="min-h-screen flex">
       {/* Panel izquierdo */}
-      <div className="hidden md:flex w-[44%] max-w-[600px] shrink-0 bg-cis-azul flex-col text-white">
-        <div className="p-10 pb-0 text-sm text-blue-200 leading-relaxed">
+      <div className="hidden md:flex w-[44%] max-w-[600px] shrink-0 bg-tinta flex-col text-white">
+        <div className="p-10 pb-0 text-sm text-gray-300 leading-relaxed">
           <p>Ministerio del Interior</p>
           <p>Secretaría General de Instituciones Penitenciarias</p>
           <p className="text-white font-semibold mt-3">Centro de Inserción Social Guillermo Miranda, Murcia</p>
@@ -70,7 +70,7 @@ export default function LoginDialog({ onAutenticado }: LoginDialogProps) {
           <img src={logo} alt="" className="mx-10 w-16 h-16 mb-6" />
           <h1 className="px-10 text-5xl font-semibold">{CREDITS.appName}</h1>
         </div>
-        <div className="px-10 pb-8 flex items-center gap-2 text-xs text-blue-200 tabular-nums">
+        <div className="px-10 pb-8 flex items-center gap-2 text-xs text-gray-300 tabular-nums">
           <span className={`w-2 h-2 rounded-full ${dbOk === null ? "bg-yellow-400" : dbOk ? "bg-green-400" : "bg-red-500"}`} />
           <span className="text-white">{dbOk === null ? "Abriendo…" : dbOk ? "Base de datos lista" : "Base de datos no disponible"}</span>
           {version && build && <span className="ml-3">Versión {version} (build {build}), SQLite</span>}

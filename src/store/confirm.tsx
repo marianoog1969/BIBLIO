@@ -32,7 +32,7 @@ export function ConfirmProvider({ children }: { children: ReactNode }) {
     <Ctx.Provider value={{ confirmar, pedirMotivo }}>
       {children}
       {msg && (
-        <div className="fixed inset-0 z-[200] bg-cis-noche/60 flex items-center justify-center" onClick={() => cerrar(false)}>
+        <div className="fixed inset-0 z-[200] bg-tinta/60 flex items-center justify-center" onClick={() => cerrar(false)}>
           <div className="bg-white rounded-2xl p-6 w-full max-w-md shadow-2xl" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-start gap-3">
               <AlertTriangle className="w-5 h-5 text-amber-500 mt-0.5" />
@@ -46,7 +46,7 @@ export function ConfirmProvider({ children }: { children: ReactNode }) {
         </div>
       )}
       {mot && (
-        <div className="fixed inset-0 z-[200] bg-cis-noche/60 flex items-center justify-center" onClick={() => cerrarMotivo(null)}>
+        <div className="fixed inset-0 z-[200] bg-tinta/60 flex items-center justify-center" onClick={() => cerrarMotivo(null)}>
           <div className="bg-white rounded-2xl p-6 w-full max-w-md shadow-2xl space-y-3" onClick={(e) => e.stopPropagation()}>
             <p className="text-base font-semibold text-gray-900">{mot.titulo}</p>
             {mot.mensaje && <p className="text-sm text-gray-600 whitespace-pre-line">{mot.mensaje}</p>}

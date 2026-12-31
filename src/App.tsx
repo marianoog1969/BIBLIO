@@ -1,13 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
-import { BookOpen, ChevronsUpDown, FileText, Heart, HelpCircle, History, Home, Info, KeyRound, LogOut, MapPin, Moon, PanelLeftClose, PanelLeftOpen, Repeat, Settings, ShieldCheck, Sun, UserCog, Users } from "lucide-react";
+import { BookOpen, CircleUser, FileText, Heart, HelpCircle, Info, KeyRound, LogOut, LucideIcon, Moon, Repeat, ScanBarcode, Settings, Sun, Users } from "lucide-react";
 import LoginDialog from "./LoginDialog";
 import AboutDialog from "./AboutDialog";
 import { PAYPAL_URL } from "./credits";
 import Manual from "./Manual";
 import MatrizPermisos from "./MatrizPermisos";
 import { api } from "./api";
-import Inicio from "./pantallas/Inicio";
+import Mostrador from "./pantallas/Mostrador";
 import Libros from "./pantallas/Libros";
 import Prestamos from "./pantallas/Prestamos";
 import Ubicaciones from "./pantallas/Ubicaciones";
@@ -21,26 +21,22 @@ import { entrar, puede, salir, useAuth } from "./store/auth";
 import { TAMANOS, useAtajosTamano, useTamanoLetra } from "./accesibilidad";
 import { useLectorCodigos } from "./lectorCodigos";
 import { useToast } from "./store/toast";
-import logo from "./assets/logo.png";
 
-export type Pantalla = "inicio" | "prestamos" | "libros" | "ubicaciones" | "lectores" | "informes" | "usuarios" | "roles" | "auditoria" | "config" | "manual";
+export type Pantalla = "mostrador" | "prestamos" | "libros" | "lectores" | "informes" | "ajustes" | "manual";
 
-type Opcion = { id: Pantalla; label: string; icono: typeof Home; permiso?: string };
-const MENU: { grupo: string; opciones: Opcion[] }[] = [
-  { grupo: "Uso diario", opciones: [
-    { id: "inicio", label: "Inicio", icono: Home },
-    { id: "prestamos", label: "Préstamos", icono: Repeat, permiso: "prestamos.ver" },
-    { id: "libros", label: "Libros", icono: BookOpen, permiso: "libros.ver" },
-    { id: "lectores", label: "Lectores", icono: Users, permiso: "lectores.ver" },
-    { id: "informes", label: "Informes", icono: FileText, permiso: "informes.exportar" },
-  ] },
-  { grupo: "Administración", opciones: [
-    { id: "ubicaciones", label: "Ubicaciones", icono: MapPin, permiso: "libros.editar" },
-    { id: "usuarios", label: "Usuarios", icono: UserCog, permiso: "usuarios.gestionar" },
-    { id: "roles", label: "Roles y permisos", icono: ShieldCheck, permiso: "gestionar_roles" },
-    { id: "auditoria", label: "Auditoría", icono: History, permiso: "ver_auditoria" },
-    { id: "config", label: "Configuración", icono: Settings, permiso: "config.gestionar" },
-  ] },
+const MENU: { id: Pantalla; label: string; icono: LucideIcon; permiso?: string }[] = [
+  { id: "mostrador", label: "Mostrador", icono: ScanBarcode, permiso: "prestamos.ver" },
+  { id: "libros", label: "Libros", icono: BookOpen, permiso: "libros.ver" },
+  { id: "lectores", label: "Lectores", icono: Users, permiso: "lectores.ver" },
+  { id: "prestamos", label: "Préstamos", icono: Repeat, permiso: "prestamos.ver" },
+  { id: "informes", label: "Informes", icono: FileText, permiso: "informes.exportar" },
+];
+const AJUSTES = [
+  { id: "ubicaciones", label: "Ubicaciones", permiso: "libros.editar", ver: () => <Ubicaciones /> },
+  { id: "usuarios", label: "Usuarios", permiso: "usuarios.gestionar", ver: () => <Usuarios /> },
+  { id: "roles", label: "Roles y permisos", permiso: "gestionar_roles", ver: () => <div className="flex-1 min-h-0 flex flex-col"><Cabecera titulo="Roles y permisos" /><MatrizPermisos /></div> },
+  { id: "auditoria", label: "Auditoría", permiso: "ver_auditoria", ver: () => <Auditoria /> },
+  { id: "config", label: "Configuración", permiso: "config.gestionar", ver: () => <Configuracion /> },
 ];
 
 /** Código leído fuera de cualquier campo; `n` cambia en cada lectura para poder repetir el mismo. */
@@ -70,20 +66,18 @@ export default function App() {
 function Principal({ oscuro, setOscuro }: { oscuro: boolean; setOscuro: (v: boolean) => void }) {
   const sesion = useAuth()!;
   const { avisar } = useToast();
-  const [pantalla, setPantalla] = useState<Pantalla>("inicio");
+  const [pantalla, setPantalla] = useState<Pantalla>(() => MENU.find((m) => puede(m.permiso!))?.id ?? "manual");
   const [acerca, setAcerca] = useState(false);
   const [clave, setClave] = useState(false);
   const [lectura, setLectura] = useState<Lectura | null>(null);
   const [tamano, setTamano] = useTamanoLetra(sesion.usuario);
   useAtajosTamano(sesion.usuario);
-  const [corto, setCorto] = useState(() => localStorage.getItem("menu") === "corto");
-  useEffect(() => localStorage.setItem("menu", corto ? "corto" : "largo"), [corto]);
 
-  // En Préstamos, el código sirve para prestar o devolver; en el resto, abre el lector o el libro.
+  // En el mostrador, el código sirve para prestar o devolver; en el resto, abre el lector o el libro.
   useLectorCodigos(async (codigo) => {
-    const carne = pantalla !== "prestamos" && puede("lectores.ver") && await api.lectorPorNumero(codigo).catch(() => null);
+    const carne = pantalla !== "mostrador" && puede("lectores.ver") && await api.lectorPorNumero(codigo).catch(() => null);
     if (carne) setPantalla("lectores");
-    else if (pantalla !== "prestamos") {
+    else if (pantalla !== "mostrador") {
       if (!puede("libros.ver")) { avisar("No tienes permiso para ver libros.", "aviso"); return; }
       setPantalla("libros");
     }
@@ -93,44 +87,28 @@ function Principal({ oscuro, setOscuro }: { oscuro: boolean; setOscuro: (v: bool
   const ir = (p: Pantalla) => { setLectura(null); setPantalla(p); };
   const cerrarSesion = async () => { await invoke("cerrar_sesion"); document.documentElement.style.fontSize = ""; salir(); };
 
+  const ajustes = AJUSTES.filter((x) => puede(x.permiso));
   return (
     <div className="h-full flex">
-      <aside className={`${corto ? "w-[4.25rem]" : "w-60"} shrink-0 flex flex-col px-3 py-4 text-gray-600`}>
-        <div className={`flex items-center mb-4 ${corto ? "flex-col gap-3" : "gap-2.5 pl-1.5"}`}>
-          <img src={logo} alt="" className="w-8 h-8" />
-          {!corto && <span className="text-lg font-semibold text-gray-900 flex-1">Biblioteca</span>}
-          <button onClick={() => setCorto(!corto)} title={corto ? "Ampliar el menú" : "Encoger el menú"} aria-label={corto ? "Ampliar el menú" : "Encoger el menú"} aria-expanded={!corto}
-            className="p-2 rounded-lg hover:bg-cis-azul/10">{corto ? <PanelLeftOpen className="w-[1.125rem] h-[1.125rem]" /> : <PanelLeftClose className="w-[1.125rem] h-[1.125rem]" />}</button>
-        </div>
-        <nav aria-label="Menú" className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden -mx-1 px-1 py-0.5">
-          {MENU.map(({ grupo, opciones }, i) => {
-            const visibles = opciones.filter((m) => !m.permiso || puede(m.permiso));
-            return visibles.length > 0 && (
-              <div key={grupo} role="group" aria-label={grupo} className={`space-y-0.5 ${i ? (corto ? "mt-3 pt-3 border-t border-cis-azul/15" : "mt-5") : ""}`}>
-                {!corto && <p className="px-3 pb-1 text-xs text-gray-500">{grupo}</p>}
-                {visibles.map((m) => <BotonMenu key={m.id} label={m.label} icono={m.icono} corto={corto} activo={pantalla === m.id} onClick={() => ir(m.id)} />)}
-              </div>);
-          })}
+      <aside className="w-[5.5rem] shrink-0 flex flex-col px-2.5 py-4 bg-tinta text-gray-300">
+        <nav aria-label="Menú" className="flex-1 min-h-0 overflow-y-auto space-y-1 [scrollbar-width:none]">
+          {MENU.filter((m) => puede(m.permiso!)).map((m) => <BotonMenu key={m.id} label={m.label} icono={m.icono} activo={pantalla === m.id} onClick={() => ir(m.id)} />)}
+          {ajustes.length > 0 && <BotonMenu label="Ajustes" icono={Settings} activo={pantalla === "ajustes"} onClick={() => ir("ajustes")} />}
         </nav>
-        <div className="pt-3 space-y-0.5">
-          <BotonMenu label="Manual" icono={HelpCircle} corto={corto} activo={pantalla === "manual"} onClick={() => ir("manual")} />
-          <BotonMenu label="Acerca de" icono={Info} corto={corto} onClick={() => setAcerca(true)} />
-          <BotonMenu label="Donar" icono={Heart} corto={corto} className="text-rose-600" onClick={() => { invoke("open_url", { url: PAYPAL_URL }).catch((e) => avisar(String(e), "error")); }} />
-          <MenuUsuario corto={corto} oscuro={oscuro} setOscuro={setOscuro} tamano={tamano} setTamano={setTamano} onClave={() => setClave(true)} onSalir={cerrarSesion} />
+        <div className="pt-2 space-y-1">
+          <BotonMenu label="Manual" icono={HelpCircle} activo={pantalla === "manual"} onClick={() => ir("manual")} />
+          <BotonMenu label="Donar" icono={Heart} onClick={() => { invoke("open_url", { url: PAYPAL_URL }).catch((e) => avisar(String(e), "error")); }} />
+          <MenuUsuario oscuro={oscuro} setOscuro={setOscuro} tamano={tamano} setTamano={setTamano} onClave={() => setClave(true)} onAcerca={() => setAcerca(true)} onSalir={cerrarSesion} />
         </div>
       </aside>
 
-      <main className="flex-1 min-w-0 overflow-y-auto my-2 mr-2 rounded-2xl bg-white dark:!bg-[#131d30] px-8 py-7">
-        {pantalla === "inicio" && <Inicio ir={ir} />}
-        {pantalla === "prestamos" && <Prestamos lectura={lectura} />}
+      <main className="flex-1 min-w-0 overflow-y-auto px-9 py-7">
+        {pantalla === "mostrador" && <Mostrador lectura={lectura} ir={ir} />}
         {pantalla === "libros" && <Libros lectura={lectura} />}
-        {pantalla === "ubicaciones" && <Ubicaciones />}
         {pantalla === "lectores" && <Lectores lectura={lectura} />}
+        {pantalla === "prestamos" && <Prestamos />}
         {pantalla === "informes" && <Informes />}
-        {pantalla === "usuarios" && <Usuarios />}
-        {pantalla === "roles" && <div className="h-full flex flex-col"><Cabecera titulo="Roles y permisos" /><MatrizPermisos /></div>}
-        {pantalla === "auditoria" && <Auditoria />}
-        {pantalla === "config" && <Configuracion />}
+        {pantalla === "ajustes" && <Ajustes opciones={ajustes} />}
         {pantalla === "manual" && <Manual />}
       </main>
 
@@ -140,18 +118,28 @@ function Principal({ oscuro, setOscuro }: { oscuro: boolean; setOscuro: (v: bool
   );
 }
 
-function BotonMenu({ label, icono: Icono, corto, activo = false, onClick, className = "" }: { label: string; icono: typeof Home; corto: boolean; activo?: boolean; onClick: () => void; className?: string }) {
+function Ajustes({ opciones }: { opciones: typeof AJUSTES }) {
+  const [id, setId] = useState(opciones[0].id);
   return (
-    <button onClick={onClick} aria-current={activo ? "page" : undefined} aria-label={label} title={corto ? label : undefined}
-      className={`w-full flex items-center gap-3 h-9 rounded-lg text-sm text-left whitespace-nowrap transition-colors ${corto ? "justify-center" : "px-3"} ${
-        activo ? "bg-cis-azul text-white font-semibold" : `font-medium hover:bg-cis-azul/10 dark:hover:bg-white/10 ${className}`}`}>
-      <Icono className="w-[1.125rem] h-[1.125rem] shrink-0" />{!corto && label}
+    <div className="h-full flex flex-col">
+      <nav aria-label="Ajustes" className="flex flex-wrap gap-2 mb-7">
+        {opciones.map((o) => <button key={o.id} className="chip" aria-current={id === o.id ? "page" : undefined} onClick={() => setId(o.id)}>{o.label}</button>)}
+      </nav>
+      {opciones.find((o) => o.id === id)?.ver()}
+    </div>);
+}
+
+function BotonMenu({ label, icono: Icono, activo = false, ...props }: { label: string; icono: LucideIcon; activo?: boolean } & React.ButtonHTMLAttributes<HTMLButtonElement>) {
+  return (
+    <button {...props} aria-current={activo ? "page" : undefined}
+      className={`w-full h-[3.625rem] flex flex-col items-center justify-center gap-1 rounded-xl text-xs transition-colors ${activo ? "bg-white text-tinta font-semibold dark:!bg-white" : "hover:bg-white/10 hover:text-white"}`}>
+      <Icono className="w-[1.3rem] h-[1.3rem] shrink-0" /><span className="max-w-full truncate">{label}</span>
     </button>);
 }
 
 /** Tu nombre, con lo que solo te afecta a ti: tema, letra, contraseña y salir. */
-function MenuUsuario({ corto, oscuro, setOscuro, tamano, setTamano, onClave, onSalir }: {
-  corto: boolean; oscuro: boolean; setOscuro: (v: boolean) => void; tamano: string; setTamano: (t: (typeof TAMANOS)[number]["key"]) => void; onClave: () => void; onSalir: () => void;
+function MenuUsuario({ oscuro, setOscuro, tamano, setTamano, onClave, onAcerca, onSalir }: {
+  oscuro: boolean; setOscuro: (v: boolean) => void; tamano: string; setTamano: (t: (typeof TAMANOS)[number]["key"]) => void; onClave: () => void; onAcerca: () => void; onSalir: () => void;
 }) {
   const sesion = useAuth();
   const [abierto, setAbierto] = useState(false);
@@ -164,29 +152,25 @@ function MenuUsuario({ corto, oscuro, setOscuro, tamano, setTamano, onClave, onS
     return () => { window.removeEventListener("pointerdown", fuera); window.removeEventListener("keydown", tecla); };
   }, [abierto]);
   if (!sesion) return null;
-  const iniciales = sesion.nombre.split(/\s+/).slice(0, 2).map((p) => p[0]).join("").toUpperCase();
   const opcion = "w-full flex items-center gap-3 px-3 h-9 rounded-lg text-sm text-left text-gray-700 hover:bg-gray-100";
   return (
-    <div ref={caja} className="relative !mt-3 pt-3 border-t border-cis-azul/15 dark:border-white/15">
+    <div ref={caja} className="relative">
       {abierto && (
-        <div className="absolute bottom-full left-0 mb-1 w-64 z-50 bg-white border border-gray-200 rounded-xl shadow-xl p-1.5">
+        <div className="absolute bottom-0 left-full ml-4 w-72 z-[210] bg-white border border-gray-200 rounded-2xl shadow-xl p-2 text-gray-800">
+          <p className="px-3 pt-1.5 pb-2 border-b border-gray-200 mb-1.5"><b className="block truncate">{sesion.nombre}</b><span className="text-sm text-gray-500">{sesion.rol}</span></p>
           <div className="flex items-center justify-between pl-3 pr-1.5 h-10 text-sm text-gray-700">
             Tamaño de letra
             <div className="flex items-baseline gap-0.5" role="group" aria-label="Tamaño de letra">
               {TAMANOS.map((t, i) => (
                 <button key={t.key} title={`Letra ${t.label.toLowerCase()}`} aria-label={`Letra ${t.label.toLowerCase()}`} aria-pressed={tamano === t.key} onClick={() => setTamano(t.key)}
-                  className={`px-2 py-0.5 rounded-md font-medium ${tamano === t.key ? "bg-blue-50 text-blue-700" : "hover:bg-gray-100"}`} style={{ fontSize: `${0.8 + i * 0.15}rem` }}>A</button>))}
+                  className={`px-2 py-0.5 rounded-md font-medium ${tamano === t.key ? "bg-marca-50 text-marca-700" : "hover:bg-gray-100"}`} style={{ fontSize: `${0.8 + i * 0.15}rem` }}>A</button>))}
             </div>
           </div>
           <button className={opcion} onClick={() => setOscuro(!oscuro)}>{oscuro ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}{oscuro ? "Tema claro" : "Tema oscuro"}</button>
           <button className={opcion} onClick={() => { setAbierto(false); onClave(); }}><KeyRound className="w-4 h-4" />Cambiar mi contraseña</button>
+          <button className={opcion} onClick={() => { setAbierto(false); onAcerca(); }}><Info className="w-4 h-4" />Acerca de</button>
           <button className={opcion} onClick={onSalir}><LogOut className="w-4 h-4" />Cerrar sesión</button>
         </div>)}
-      <button onClick={() => setAbierto(!abierto)} aria-expanded={abierto} aria-label={`Opciones de ${sesion.nombre}`} title={corto ? sesion.nombre : undefined}
-        className={`w-full flex items-center gap-2.5 py-1.5 rounded-lg text-left hover:bg-cis-azul/10 dark:hover:bg-white/10 ${corto ? "justify-center" : "px-1.5"}`}>
-        <span className="w-8 h-8 shrink-0 rounded-lg bg-[#C24A0E] text-white text-xs font-bold flex items-center justify-center">{iniciales}</span>
-        {!corto && <><span className="flex-1 min-w-0"><span className="block text-sm font-semibold text-gray-900 truncate">{sesion.nombre}</span><span className="block text-xs text-gray-500 truncate">{sesion.rol}</span></span>
-          <ChevronsUpDown className="w-4 h-4 shrink-0" /></>}
-      </button>
+      <BotonMenu label={sesion.nombre.split(" ")[0]} icono={CircleUser} aria-expanded={abierto} aria-label={`Opciones de ${sesion.nombre}`} onClick={() => setAbierto(!abierto)} />
     </div>);
 }

@@ -86,7 +86,7 @@ export default function MatrizPermisos() {
         <input className="campo !w-44" placeholder="Buscar permiso…"
           value={q} onChange={e => setQ(e.target.value)} />
         <label className="text-sm flex items-center gap-2">
-          <input type="checkbox" className="accent-blue-600" checked={soloDif} onChange={e => setSoloDif(e.target.checked)} />
+          <input type="checkbox" className="accent-marca-600" checked={soloDif} onChange={e => setSoloDif(e.target.checked)} />
           Solo diferencias entre roles
         </label>
         <div className="flex-1" />

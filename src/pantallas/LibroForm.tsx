@@ -61,7 +61,7 @@ export default function LibroForm({ libro, isbnInicial = "", onCerrar, onGuardad
 
   return (
     <Modal titulo={esNuevo ? "Añadir libro" : "Editar libro"} onCerrar={onCerrar} ancho="max-w-3xl">
-      <div className="bg-blue-50 rounded-lg p-4 mb-5 grid grid-cols-2 gap-4">
+      <div className="bg-marca-50 rounded-lg p-4 mb-5 grid grid-cols-2 gap-4">
         <Campo label="ISBN (lee el código de barras)">
           <span className="flex gap-2">
             <input className="campo" autoFocus={esNuevo && !isbnInicial} value={l.isbn} onChange={(e) => setL({ ...l, isbn: e.target.value })}

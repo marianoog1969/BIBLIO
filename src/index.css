@@ -1,53 +1,59 @@
-@import "@fontsource-variable/instrument-sans/wght.css";
+@import "@fontsource-variable/hanken-grotesk/wght.css";
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 @layer base {
   html, body, #root { height: 100%; }
-  body { @apply bg-marco text-gray-800 antialiased font-sans; }
-  h1, h2, h3 { word-spacing: 0.06em; }
-  :focus-visible { @apply outline-none ring-2 ring-blue-500; }
-  input[type="checkbox"], input[type="radio"] { @apply w-4 h-4 accent-blue-600; }
+  body { @apply bg-white text-gray-800 antialiased font-sans; }
+  :focus-visible { @apply outline-none ring-2 ring-marca-500; }
+  input[type="checkbox"], input[type="radio"] { @apply w-4 h-4 accent-marca-600; }
 }
 @layer components {
-  .campo { @apply w-full border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white placeholder:text-gray-400 hover:border-gray-400 disabled:bg-gray-100 disabled:text-gray-500 disabled:border-gray-200; }
-  .campo:focus { @apply outline-none border-blue-600 ring-[3px] ring-blue-500/20; }
+  .campo { @apply w-full border border-gray-300 rounded-[10px] px-3 py-2 text-sm bg-white placeholder:text-gray-400 hover:border-gray-400 disabled:bg-gray-100 disabled:text-gray-500 disabled:border-gray-200; }
+  .campo:focus { @apply outline-none border-marca-600 ring-[3px] ring-marca-500/20; }
   select.campo { appearance: none; padding-right: 2.1rem; background-repeat: no-repeat; background-position: right 0.7rem center; background-size: 0.85rem;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238792A6' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); }
-  .btn { @apply inline-flex items-center justify-center gap-2 text-sm font-semibold px-3.5 py-2 rounded-lg whitespace-nowrap transition-colors disabled:opacity-50 disabled:cursor-not-allowed; }
-  .btn-p { @apply btn bg-blue-600 enabled:hover:bg-blue-700 text-white; }
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23626A72' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); }
+  .btn { @apply inline-flex items-center justify-center gap-2 text-sm font-semibold px-4 py-2 rounded-[10px] whitespace-nowrap transition-colors disabled:opacity-50 disabled:cursor-not-allowed; }
+  .btn-p { @apply btn bg-marca-600 enabled:hover:bg-marca-700 text-white; }
+  .btn-g { @apply btn-p h-16 px-6 rounded-2xl text-base; }
   .btn-s { @apply btn bg-white border border-gray-300 enabled:hover:bg-gray-100 text-gray-700; }
   .btn-x { @apply btn bg-red-600 enabled:hover:bg-red-700 text-white; }
-  .btn-m { @apply inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1.5 rounded-md bg-gray-100 enabled:hover:bg-gray-200 text-gray-700 transition-colors disabled:opacity-50; }
-  .panel { @apply bg-white border border-gray-200 rounded-xl; }
-  .tabla { @apply w-full text-sm; font-variant-numeric: tabular-nums; }
-  .tabla th { @apply sticky top-0 bg-white text-left text-[0.8125rem] font-medium text-gray-500 px-3 first:pl-4 last:pr-4 pt-3.5 pb-2.5 whitespace-nowrap; }
-  .tabla td { @apply px-3 first:pl-4 last:pr-4 py-3 border-t border-gray-200 align-top; }
+  .btn-m { @apply inline-flex items-center gap-1 text-xs font-semibold px-3 py-2 rounded-lg bg-gray-100 enabled:hover:bg-gray-200 text-gray-700 transition-colors disabled:opacity-50; }
+  .panel { @apply bg-white border border-gray-200 rounded-2xl; }
+  .chip { @apply inline-flex items-center gap-2 h-9 px-4 rounded-full bg-gray-100 text-sm font-semibold text-gray-700 whitespace-nowrap enabled:hover:bg-gray-200 transition-colors; }
+  .chip[aria-pressed="true"], .chip[aria-selected="true"], .chip[aria-current="page"] { @apply bg-tinta text-white enabled:hover:bg-tinta; }
+  select.chip { @apply cursor-pointer pr-9; appearance: none; max-width: 17rem; background-repeat: no-repeat; background-position: right 0.85rem center; background-size: 0.85rem; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23626A72' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); }
+  .tabla { @apply w-full text-sm; }
+  .tabla th { @apply sticky top-0 bg-white text-left text-[0.8125rem] font-medium text-gray-500 pr-4 last:pr-0 pt-3 pb-2.5 whitespace-nowrap; }
+  .tabla td { @apply pr-4 last:pr-0 py-3.5 border-t border-gray-200 align-top; }
   .tabla tbody tr:hover { @apply bg-gray-50; }
+  .panel .tabla th:first-child, .panel .tabla td:first-child { @apply pl-4; }
+  .panel .tabla th:last-child, .panel .tabla td:last-child { @apply pr-4; }
 }
 
-/* Avisos: bajan al aparecer, para que se vean sin tener que buscarlos. */
-@keyframes aviso { from { opacity: 0; transform: translateY(-0.75rem); } }
+/* Avisos: suben al aparecer, para que se vean sin tener que buscarlos. */
+@keyframes aviso { from { opacity: 0; transform: translateY(0.75rem); } }
 .aviso { animation: aviso 0.18s ease-out; }
 @media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation: none !important; transition: none !important; } }
 
 /* Tema oscuro: se reasignan los colores que usa toda la interfaz. */
 .dark { color-scheme: dark; }
-.dark body { background-color: #0c1422; color: #e0e7f2; }
-.dark .bg-gray-50 { background-color: #162135; }
-.dark .bg-white, .dark .campo, .dark .panel, .dark .btn-s, .dark .tabla th { background-color: #1a263b; }
-.dark .bg-gray-100, .dark .btn-m, .dark .bg-slate-100, .dark .campo:disabled { background-color: #26344d; }
-.dark .tabla tbody tr:hover, .dark .hover\:bg-gray-50:hover { background-color: #202d45; }
-.dark .hover\:bg-gray-100:hover, .dark .btn-s:enabled:hover, .dark .btn-m:enabled:hover, .dark .hover\:bg-gray-200:hover { background-color: #32425f; }
-.dark .text-gray-900, .dark .text-gray-800, .dark .text-gray-700, .dark .btn-s, .dark .btn-m, .dark .hover\:text-gray-800:hover { color: #e0e7f2; }
-.dark .text-gray-600, .dark .text-gray-500, .dark .text-gray-400, .dark .tabla th { color: #a3b1c8; }
-.dark .border-slate-200, .dark .border-gray-200, .dark .border-gray-300, .dark .panel, .dark .campo, .dark .btn-s, .dark .tabla td { border-color: #33425d; }
-.dark .divide-gray-200 > * { border-color: #33425d !important; }
+.dark body { background-color: #1b1e23; color: #e4e7ea; }
+.dark .bg-white, .dark .campo, .dark .panel, .dark .btn-s, .dark .tabla th { background-color: #1b1e23; }
+.dark .campo { background-color: #22262c; }
+.dark .bg-gray-50, .dark .tabla tbody tr:hover, .dark .hover\:bg-gray-50:hover { background-color: #23272d; }
+.dark .bg-gray-100, .dark .btn-m, .dark .chip, .dark .bg-slate-100, .dark .campo:disabled { background-color: #2b3037; }
+.dark .hover\:bg-gray-100:hover, .dark .hover\:bg-gray-200:hover, .dark .btn-s:enabled:hover, .dark .btn-m:enabled:hover, .dark .chip:enabled:hover { background-color: #383e47; }
+.dark .chip[aria-pressed="true"], .dark .chip[aria-selected="true"], .dark .chip[aria-current="page"] { background-color: #e4e7ea !important; color: #17191e; }
+.dark .text-gray-900, .dark .text-gray-800, .dark .text-gray-700, .dark .btn-s, .dark .btn-m, .dark .chip, .dark .hover\:text-gray-800:hover { color: #e4e7ea; }
+.dark .text-gray-600, .dark .text-gray-500, .dark .text-gray-400, .dark .tabla th { color: #a4acb5; }
+.dark .border-slate-200, .dark .border-gray-200, .dark .border-gray-300, .dark .panel, .dark .campo, .dark .btn-s, .dark .tabla td { border-color: #3a4049; }
+.dark .divide-gray-200 > * { border-color: #3a4049 !important; }
 .dark .text-rose-600 { color: #fb7f94; }
 .dark .text-red-700, .dark .text-red-600 { color: #ff9a90; }
-.dark .text-blue-700 { color: #8db0fb; }
-.dark .bg-blue-50 { background-color: #1c3158; }
+.dark .text-marca-700, .dark .text-marca-600 { color: #6fd3b3; }
+.dark .bg-marca-50 { background-color: #16382f; }
 .dark .bg-red-50 { background-color: #43232a; }
 .dark .bg-amber-50 { background-color: #3d3120; }
 .dark .bg-emerald-50 { background-color: #17382f; }

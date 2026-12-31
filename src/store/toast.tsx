@@ -32,8 +32,8 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   return (
     <Ctx.Provider value={{ avisar }}>
       {children}
-      {/* Arriba y en el centro, y sin capturar los clics, para no estorbar a lo que hay debajo. */}
-      <div className="fixed top-3 left-1/2 -translate-x-1/2 z-[200] flex flex-col gap-2 w-96 pointer-events-none">
+      {/* Abajo a la izquierda, lejos del buscador y de los botones, y sin capturar los clics, para no estorbar a lo que hay debajo. */}
+      <div className="fixed bottom-5 left-[7rem] z-[200] flex flex-col gap-2 w-96 pointer-events-none">
         {toasts.map((t) => {
           const Icono = icono[t.tipo];
           return (
