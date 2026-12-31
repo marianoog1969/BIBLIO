@@ -7,7 +7,7 @@ export const CREDITS = {
   // Nombre visible de la aplicación (ajústalo en cada app).
   appName: "Biblioteca",
   // Versión actual (debe coincidir con Cargo.toml / package.json).
-  version: "1.6.0",
+  version: "1.7.0",
   creadoPor: "Creado por Servicio de Informática CIS Guillermo Miranda de Murcia",
   // Tecnologías mostradas en el diálogo "Acerca de".
   tecnologias: "Tauri 2 · Rust · React/TypeScript",

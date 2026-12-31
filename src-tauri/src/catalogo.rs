@@ -1,8 +1,9 @@
 // catalogo.rs — descarga de datos de libros desde catálogos públicos (sin clave):
-//   1. Biblioteca Nacional de España, servicio SRU (MARCXML).
-//   2. Open Library, si la BNE no lo tiene o no responde.
+//   1. Catálogo de la BNE en este ordenador, si se ha cargado (catalogo_local.rs).
+//   2. Biblioteca Nacional de España, servicio SRU (MARCXML).
+//   3. Open Library, si la BNE no lo tiene o no responde.
 
-use crate::{isbn, sesion::Estado};
+use crate::{catalogo_local, isbn, sesion::Estado};
 use serde::Serialize;
 use std::time::Duration;
 use tauri::State;
@@ -17,6 +18,13 @@ pub struct Ficha {
     pub isbn: String, pub titulo: String, pub subtitulo: String, pub autores: String, pub editorial: String,
     pub lugar: String, pub anio: String, pub paginas: String, pub idioma: String, pub coleccion: String,
     pub cdu: String, pub materias: String, pub fuente: String,
+}
+
+impl Ficha {
+    /// Cuántos datos trae, para elegir el registro más completo.
+    pub fn puntos(&self) -> usize {
+        [&self.autores, &self.editorial, &self.anio, &self.paginas, &self.cdu, &self.materias].iter().filter(|c| !c.is_empty()).count()
+    }
 }
 
 fn cliente() -> Result<reqwest::blocking::Client, String> {
@@ -82,8 +90,7 @@ pub fn por_texto(texto: &str) -> Result<Vec<Ficha>, String> {
 /// Fija el ISBN leído, quita repetidos y pone primero el registro más completo.
 fn elegir(mut v: Vec<Ficha>, isbn13: &str) -> Vec<Ficha> {
     for f in &mut v { f.isbn = isbn13.to_string(); }
-    let puntos = |f: &Ficha| [&f.autores, &f.editorial, &f.anio, &f.paginas, &f.cdu, &f.materias].iter().filter(|c| !c.is_empty()).count();
-    v.sort_by(|a, b| puntos(b).cmp(&puntos(a)).then(b.anio.cmp(&a.anio)));
+    v.sort_by(|a, b| b.puntos().cmp(&a.puntos()).then(b.anio.cmp(&a.anio)));
     v.dedup();
     v
 }
@@ -120,53 +127,63 @@ pub fn leer_marcxml(xml: &str) -> Result<Vec<Ficha>, String> {
     }
     Ok(doc.descendants()
         .filter(|n| n.tag_name().name() == "record" && n.tag_name().namespace() == Some("http://www.loc.gov/MARC21/slim"))
-        .filter_map(ficha_marc).collect())
+        .filter_map(|reg| {
+            let campos: Vec<Campo> = reg.children().filter_map(|n| Some(Campo {
+                tag: n.attribute("tag")?, ind2: n.attribute("ind2").and_then(|i| i.chars().next()).unwrap_or(' '), texto: n.text().unwrap_or(""),
+                sub: n.children().filter_map(|s| Some((s.attribute("code")?.chars().next()?, s.text()?))).collect(),
+            })).collect();
+            ficha_marc(&campos)
+        }).collect())
 }
 
-fn ficha_marc(reg: roxmltree::Node) -> Option<Ficha> {
-    let campos = |tag: &'static str| reg.children().filter(move |n| n.attribute("tag") == Some(tag));
-    fn sub<'a>(campo: roxmltree::Node<'a, 'a>, cod: &str) -> Vec<&'a str> {
-        campo.children().filter(|n| n.attribute("code") == Some(cod)).filter_map(|n| n.text()).collect()
-    }
-    let primero = |tag: &'static str, cod: &str| campos(tag).flat_map(|c| sub(c, cod)).map(limpiar).find(|s| !s.is_empty()).unwrap_or_default();
+/// Campo MARC, venga de MARCXML o de ISO 2709.
+pub struct Campo<'a> { pub tag: &'a str, pub ind2: char, pub texto: &'a str, pub sub: Vec<(char, &'a str)> }
+
+impl<'a> Campo<'a> {
+    pub fn de(&self, cod: char) -> Vec<&'a str> { self.sub.iter().filter(|s| s.0 == cod).map(|s| s.1).collect() }
+}
+
+pub fn ficha_marc(todos: &[Campo]) -> Option<Ficha> {
+    let campos = |tag: &'static str| todos.iter().filter(move |c| c.tag == tag);
+    let primero = |tag: &'static str, cod: char| campos(tag).flat_map(|c| c.de(cod)).map(limpiar).find(|s| !s.is_empty()).unwrap_or_default();
 
     let tit = campos("245").next()?;
-    let mut titulo = limpiar(sub(tit, "a").first()?);
-    for parte in sub(tit, "n").into_iter().chain(sub(tit, "p")) { titulo = format!("{}. {}", titulo.trim_end_matches('.'), limpiar(parte)); }
+    let mut titulo = limpiar(tit.de('a').first()?);
+    for parte in tit.de('n').into_iter().chain(tit.de('p')) { titulo = format!("{}. {}", titulo.trim_end_matches('.'), limpiar(parte)); }
 
     // Autores: el principal y los secundarios que sean autores (sin función o con «autor»).
     let mut autores: Vec<String> = vec![];
     for (i, c) in campos("100").chain(campos("110")).chain(campos("700")).enumerate() {
-        let func = sub(c, "e").join(" ").to_lowercase();
-        let es_autor = i == 0 && c.attribute("tag") != Some("700") || func.contains("autor") || sub(c, "4").contains(&"aut");
-        if let (true, Some(a)) = (es_autor, sub(c, "a").first()) {
+        let func = c.de('e').join(" ").to_lowercase();
+        let es_autor = i == 0 && c.tag != "700" || func.contains("autor") || c.de('4').contains(&"aut");
+        if let (true, Some(a)) = (es_autor, c.de('a').first()) {
             let a = limpiar(a);
             if !autores.contains(&a) { autores.push(a); }
         }
     }
     // RDA usa 264 (indicador 2 = 1, publicación); los registros antiguos, 260.
-    let publicacion = campos("264").find(|c| c.attribute("ind2") == Some("1")).or_else(|| campos("260").next());
-    let publ = |cod: &str| publicacion.and_then(|c| sub(c, cod).first().map(|s| limpiar(s))).unwrap_or_default()
+    let publicacion = campos("264").find(|c| c.ind2 == '1').or_else(|| campos("260").next());
+    let publ = |cod: char| publicacion.and_then(|c| c.de(cod).first().map(|s| limpiar(s))).unwrap_or_default()
         .trim_matches(|c| c == '[' || c == ']').to_string();
-    let c008 = campos("008").next().and_then(|n| n.text()).unwrap_or("");
+    let c008 = campos("008").next().map(|c| c.texto).unwrap_or("");
     let mut materias: Vec<String> = vec![];
     for tag in ["600", "610", "650", "651", "655"] {
-        for m in campos(tag).filter_map(|c| sub(c, "a").first().map(|s| limpiar(s).trim_end_matches('.').to_string())) {
+        for m in campos(tag).filter_map(|c| c.de('a').first().map(|s| limpiar(s).trim_end_matches('.').to_string())) {
             if !m.is_empty() && !materias.contains(&m) { materias.push(m); }
         }
     }
-    let mut anio = anio_de(&publ("c"));
+    let mut anio = anio_de(&publ('c'));
     if anio.is_empty() { anio = anio_de(c008.get(7..11).unwrap_or("")); }
-    let volumen = primero("490", "v");
-    let coleccion = primero("490", "a");
+    let volumen = primero("490", 'v');
+    let coleccion = primero("490", 'a');
     Some(Ficha {
-        isbn: campos("020").flat_map(|c| sub(c, "a")).find_map(|s| isbn::normalizar(s.split('(').next().unwrap_or("")).ok()).unwrap_or_default(),
-        titulo, subtitulo: sub(tit, "b").first().map(|s| limpiar(s)).unwrap_or_default(),
-        autores: autores.join("; "), editorial: publ("b"), lugar: publ("a"), anio,
-        paginas: primero("300", "a"),
+        isbn: campos("020").flat_map(|c| c.de('a')).find_map(isbn::de_marc).unwrap_or_default(),
+        titulo, subtitulo: tit.de('b').first().map(|s| limpiar(s)).unwrap_or_default(),
+        autores: autores.join("; "), editorial: publ('b'), lugar: publ('a'), anio,
+        paginas: primero("300", 'a'),
         idioma: idioma_de(c008.get(35..38).unwrap_or("").trim_matches(|c| c == '|' || c == ' ')),
         coleccion: if volumen.is_empty() || coleccion.is_empty() { coleccion } else { format!("{coleccion}, {volumen}") },
-        cdu: primero("080", "a"), materias: materias.join("; "), fuente: FUENTE_BNE.into(),
+        cdu: primero("080", 'a'), materias: materias.join("; "), fuente: FUENTE_BNE.into(),
     })
 }
 
@@ -211,7 +228,10 @@ fn open_library_texto(cli: &reqwest::blocking::Client, q: &str) -> Result<Vec<Fi
 pub async fn buscar_isbn_catalogo(estado: State<'_, Estado>, codigo: String) -> Result<Vec<Ficha>, String> {
     estado.autorizar("libros.editar").map(|_| ())?;
     let i = isbn::normalizar(&codigo)?;
-    tauri::async_runtime::spawn_blocking(move || por_isbn(&i)).await.map_err(|e| e.to_string())?
+    tauri::async_runtime::spawn_blocking(move || match catalogo_local::por_isbn(&catalogo_local::ruta(), &i) {
+        Some(f) => Ok(vec![f]),
+        None => por_isbn(&i),
+    }).await.map_err(|e| e.to_string())?
 }
 
 #[tauri::command]

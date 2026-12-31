@@ -11,7 +11,7 @@ interface Seccion {
 const SECCIONES: Seccion[] = [
   { id: "introduccion", titulo: "Introducción", contenido: <>
     <p>Biblioteca lleva el catálogo de libros, las fichas de los lectores y los préstamos. Funciona en un solo ordenador y guarda todo en el fichero <b>biblioteca.db</b>, junto al programa.</p>
-    <p>Solo necesita internet para descargar los datos de los libros. Lo demás funciona sin conexión.</p></> },
+    <p>Solo necesita internet para los libros que no estén en el catálogo cargado en el ordenador. Lo demás funciona sin conexión.</p></> },
   { id: "mostrador", titulo: "Mostrador", contenido: <>
     <p>Es la pantalla para atender. Tiene un solo campo, siempre listo para leer:</p>
     <ul>
@@ -36,7 +36,7 @@ const SECCIONES: Seccion[] = [
     <p>El QR de los carnés solo lo leen los lectores 2D. El código de barras lo leen todos.</p>
     <p>Si al leer no pasa nada, abre el Bloc de notas y lee un libro. Deben aparecer 13 cifras y un salto de línea. Si falta el salto, actívalo con el manual del lector (suele llamarse «sufijo Enter» o «CR»).</p></> },
   { id: "libros", titulo: "Libros", contenido: <>
-    <p><b>Añadir libro:</b> lee el código de barras. Los datos se descargan de la Biblioteca Nacional de España y, si no lo tiene, de Open Library. Revísalos y guarda. Si el libro no lleva ISBN, busca por título y autor o rellena los datos a mano.</p>
+    <p><b>Añadir libro:</b> lee el código de barras. Los datos salen del catálogo cargado en el ordenador. Si el libro no está, se buscan por internet en la Biblioteca Nacional de España y en Open Library. Revísalos y guarda. Si el libro no lleva ISBN, busca por título y autor o rellena los datos a mano.</p>
     <p><b>Alta en serie:</b> para muchos libros. Lee un código tras otro sin esperar; cada libro se guarda solo.</p>
     <p><b>Ejemplares:</b> cada copia física tiene su código, como E000001. Si tienes varias copias, añádelas en la ficha del libro. Ahí también se marcan como extraviadas o de baja.</p>
     <p><b>Libros iguales:</b> comparten ISBN, así que se distinguen por su etiqueta. En <b>Etiquetas</b> se crea un PDF para hojas de 24 (70 × 37 mm) con el título, la signatura y el código de cada ejemplar. Pega la etiqueta que corresponda en cada copia y léela al prestar y al devolver.</p>
@@ -60,6 +60,16 @@ const SECCIONES: Seccion[] = [
     <p><b>Renovar:</b> el plazo vuelve a contar desde hoy.</p>
     <p>Los días de préstamo, los libros por lector y las renovaciones se fijan en <b>Ajustes</b>, <b>Configuración</b>. De entrada son 21 días, 3 libros y 2 renovaciones.</p></> },
   { id: "informes", titulo: "Informes", contenido: <p>Cada listado sale en PDF con el membrete oficial, en Excel o en CSV. Se guarda en Descargas y se abre solo.</p> },
+  { id: "catalogo", titulo: "Catálogo sin internet", contenido: <>
+    <p>La Biblioteca Nacional de España publica su catálogo de libros modernos. Si lo cargas, al leer un ISBN los datos salen sin conexión.</p>
+    <ul>
+      <li>En <b>Ajustes</b>, <b>Configuración</b>, pulsa <b>Descargar de la BNE</b>. Se abre el navegador y guarda el archivo <b>monomodernas-MARC.mrc</b>. Es grande y puede tardar.</li>
+      <li>Pulsa <b>Elegir archivo</b> y selecciónalo. Mientras se carga puedes seguir trabajando.</li>
+      <li>Al terminar puedes borrar el archivo descargado.</li>
+    </ul>
+    <p>Queda en <b>catalogo.db</b>, junto al programa. No entra en las copias de seguridad, porque se puede volver a cargar. Para actualizarlo, repite los pasos: el nuevo sustituye al anterior.</p>
+    <p>La búsqueda por título y autor sigue necesitando internet.</p>
+    <p>Fuente: Biblioteca Nacional de España, licencia CC BY 4.0.</p></> },
   { id: "copias", titulo: "Copias de seguridad", contenido: <>
     <p>En <b>Ajustes</b>, <b>Configuración</b>, «Hacer copia ahora» guarda una copia completa en Descargas. Llévala después a otro sitio, como un USB o una carpeta de red.</p>
     <p>Para restaurarla, cierra la aplicación y pon la copia en el lugar de <b>biblioteca.db</b>, con ese mismo nombre.</p></> },

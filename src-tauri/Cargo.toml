@@ -1,6 +1,6 @@
 [package]
 name = "biblioteca"
-version = "1.6.0"
+version = "1.7.0"
 description = "Gestión de biblioteca: libros, lectores y préstamos"
 authors = ["Servicio de Informática CIS Guillermo Miranda de Murcia"]
 edition = "2021"
@@ -14,6 +14,7 @@ tauri-build = { version = "2", features = [] }
 
 [dependencies]
 tauri = { version = "2", features = [] }
+tauri-plugin-dialog = "2"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 rusqlite = { version = "0.32", features = ["bundled", "functions"] }

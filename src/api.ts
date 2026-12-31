@@ -27,6 +27,7 @@ export interface Pagina<T> { filas: T[]; total: number }
 export interface Resumen { libros: number; ejemplares: number; lectores: number; prestados: number; vencidos: number }
 export interface Usuario { id: number; usuario: string; nombre: string; rolId: number; rol: string; activo: boolean }
 export interface Rol { id: number; nombre: string }
+export interface InfoCatalogo { libros: number; cargado: string }
 export interface Config { diasPrestamo: number; maxPrestamos: number; maxRenovaciones: number; bloquearVencidos: boolean }
 
 export const LIBRO_VACIO: Libro = {
@@ -75,6 +76,8 @@ export const api = {
   config: () => invoke<Config>("leer_config"),
   guardarConfig: (config: Config) => invoke<void>("guardar_config", { config }),
   copia: () => invoke<string>("copia_seguridad"),
+  infoCatalogo: () => invoke<InfoCatalogo | null>("info_catalogo"),
+  cargarCatalogo: () => invoke<InfoCatalogo | null>("cargar_catalogo"),
   usuarios: () => invoke<Usuario[]>("listar_usuarios"),
   roles: () => invoke<Rol[]>("get_roles_con_permisos"),
 };

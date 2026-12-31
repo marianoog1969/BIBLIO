@@ -2,6 +2,7 @@
 
 pub mod auditoria;
 pub mod catalogo;
+pub mod catalogo_local;
 pub mod comandos_url;
 pub mod config;
 pub mod db;
@@ -28,6 +29,7 @@ fn get_build_number() -> &'static str {
 
 pub fn run() {
     tauri::Builder::default()
+        .plugin(tauri_plugin_dialog::init())
         .setup(|app| {
             // Si la base no se puede abrir, la app arranca igual y el login muestra el motivo.
             app.manage(Estado::nuevo(db::abrir()));
@@ -50,6 +52,8 @@ pub fn run() {
             config::leer_config,
             config::guardar_config,
             config::copia_seguridad,
+            catalogo_local::info_catalogo,
+            catalogo_local::cargar_catalogo,
             catalogo::buscar_isbn_catalogo,
             catalogo::buscar_texto_catalogo,
             libros::listar_libros,

@@ -36,6 +36,11 @@ fn control13(doce: &str) -> u32 {
     (10 - suma % 10) % 10
 }
 
+/// ISBN de un campo 020 de MARC, que puede llevar detrás una aclaración: «978-84-376-0494-7 (rúst.)».
+pub fn de_marc(s: &str) -> Option<String> {
+    normalizar(s.split('(').next().unwrap_or("")).ok()
+}
+
 #[cfg(test)]
 mod tests {
     use super::normalizar;
