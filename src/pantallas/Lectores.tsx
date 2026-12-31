@@ -36,7 +36,7 @@ export default function Lectores({ lectura }: { lectura: Lectura | null }) {
               <tr key={l.id} className="cursor-pointer" onClick={() => setSel(l)}>
                 <td><button className="font-medium hover:underline text-left">{l.apellidos ? `${l.apellidos}, ${l.nombre}` : l.nombre}</button> {!l.activo && <Chip color="gris">Inactivo</Chip>}</td>
                 <td className="tabular-nums">{l.numero}</td><td>{l.documento}</td><td>{l.telefono}</td>
-                <td>{l.prestados} {l.vencidos > 0 && <Chip color="rojo">{l.vencidos} vencidos</Chip>}</td>
+                <td>{l.prestados} {l.vencidos > 0 && <Chip color="rojo">{l.vencidos} {l.vencidos === 1 ? "vencido" : "vencidos"}</Chip>}</td>
               </tr>))}</tbody>
           </table>))}
         {datos && <Recorte mostradas={datos.filas.length} total={datos.total} />}

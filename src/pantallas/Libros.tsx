@@ -68,8 +68,8 @@ export default function Libros({ lectura }: { lectura: Lectura | null }) {
               <thead><tr><th>Título</th><th>Autores</th><th>Editorial</th><th>Año</th><th>Signatura</th><th>Ubicación</th><th>Disponibles</th></tr></thead>
               <tbody>{datos.filas.map((l: Libro) => (
                 <tr key={l.id} className="cursor-pointer" onClick={() => setFicha(l.id)}>
-                  <td className="min-w-[14rem]"><button className="font-medium text-left hover:underline">{l.titulo}</button>{l.subtitulo && <span className="block text-xs text-gray-500">{l.subtitulo}</span>}</td>
-                  <td>{l.autores}</td><td>{l.editorial}</td><td>{l.anio}</td><td>{l.signatura}</td><td>{l.ubicaciones.map((u) => <span key={u} className="block whitespace-nowrap">{u}</span>)}</td>
+                  <td className="min-w-[11rem]"><button className="font-medium text-left hover:underline">{l.titulo}</button>{l.subtitulo && <span className="block text-xs text-gray-500">{l.subtitulo}</span>}</td>
+                  <td>{l.autores}</td><td>{l.editorial}</td><td>{l.anio}</td><td>{l.signatura}</td><td className="min-w-[8rem]">{l.ubicaciones.map((u) => <span key={u} className="block">{u}</span>)}</td>
                   <td><Chip color={l.disponibles > 0 ? "verde" : l.total > 0 ? "ambar" : "gris"}>{l.total === 0 ? "Sin ejemplares" : `${l.disponibles} de ${l.total}`}</Chip></td>
                 </tr>))}</tbody>
             </table></div>)}

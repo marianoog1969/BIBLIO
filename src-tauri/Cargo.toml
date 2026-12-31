@@ -1,6 +1,6 @@
 [package]
 name = "biblioteca"
-version = "1.5.0"
+version = "1.5.1"
 description = "Gestión de biblioteca: libros, lectores y préstamos"
 authors = ["Servicio de Informática CIS Guillermo Miranda de Murcia"]
 edition = "2021"
