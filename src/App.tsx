@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
-import { BookOpen, FileText, HelpCircle, History, Home, Info, KeyRound, LogOut, Moon, Repeat, Settings, ShieldCheck, Sun, UserCog, Users } from "lucide-react";
+import { BookOpen, FileText, HelpCircle, History, Home, Info, KeyRound, LogOut, MapPin, Moon, Repeat, Settings, ShieldCheck, Sun, UserCog, Users } from "lucide-react";
 import LoginDialog from "./LoginDialog";
 import AboutDialog from "./AboutDialog";
 import DonateButton from "./DonateButton";
@@ -10,6 +10,7 @@ import { api } from "./api";
 import Inicio from "./pantallas/Inicio";
 import Libros from "./pantallas/Libros";
 import Prestamos from "./pantallas/Prestamos";
+import Ubicaciones from "./pantallas/Ubicaciones";
 import Lectores from "./pantallas/Lectores";
 import Informes from "./pantallas/Informes";
 import Usuarios, { CambiarContrasena } from "./pantallas/Usuarios";
@@ -22,12 +23,13 @@ import { useLectorCodigos } from "./lectorCodigos";
 import { useToast } from "./store/toast";
 import logo from "./assets/logo.png";
 
-export type Pantalla = "inicio" | "prestamos" | "libros" | "lectores" | "informes" | "usuarios" | "roles" | "auditoria" | "config" | "manual";
+export type Pantalla = "inicio" | "prestamos" | "libros" | "ubicaciones" | "lectores" | "informes" | "usuarios" | "roles" | "auditoria" | "config" | "manual";
 
 const MENU: { id: Pantalla; label: string; icono: typeof Home; permiso?: string }[] = [
   { id: "inicio", label: "Inicio", icono: Home },
   { id: "prestamos", label: "Préstamos", icono: Repeat, permiso: "prestamos.ver" },
   { id: "libros", label: "Libros", icono: BookOpen, permiso: "libros.ver" },
+  { id: "ubicaciones", label: "Ubicaciones", icono: MapPin, permiso: "libros.editar" },
   { id: "lectores", label: "Lectores", icono: Users, permiso: "lectores.ver" },
   { id: "informes", label: "Informes", icono: FileText, permiso: "informes.exportar" },
   { id: "usuarios", label: "Usuarios", icono: UserCog, permiso: "usuarios.gestionar" },
@@ -125,6 +127,7 @@ function Principal({ oscuro, setOscuro }: { oscuro: boolean; setOscuro: (v: bool
         {pantalla === "inicio" && <Inicio ir={ir} />}
         {pantalla === "prestamos" && <Prestamos lectura={lectura} />}
         {pantalla === "libros" && <Libros lectura={lectura} />}
+        {pantalla === "ubicaciones" && <Ubicaciones />}
         {pantalla === "lectores" && <Lectores lectura={lectura} />}
         {pantalla === "informes" && <Informes />}
         {pantalla === "usuarios" && <Usuarios />}

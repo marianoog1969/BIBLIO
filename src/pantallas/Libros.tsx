@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Barcode, MapPin, Plus, Search, Tags } from "lucide-react";
-import { api, Libro, Lugar } from "../api";
+import { api, Libro, Lugar, LUGAR_VACIO } from "../api";
 import { Lectura } from "../App";
 import { puede } from "../store/auth";
 import { Cabecera, Chip, Recorte, useAccion, useDatos, Vacio } from "../ui";
@@ -57,7 +57,8 @@ export default function Libros({ lectura }: { lectura: Lectura | null }) {
       </div>
       <select className="campo !w-64" aria-label="Filtrar por ubicación" value={lugar ? JSON.stringify(lugar) : ""} onChange={(e) => setLugar(e.target.value ? JSON.parse(e.target.value) : null)}>
         <option value="">Todas las ubicaciones</option>
-        {sitios?.map(({ sala, estante, balda, texto, ejemplares }) => <option key={texto} value={JSON.stringify({ sala, estante, balda })}>{texto || "Sin ubicar"} ({ejemplares})</option>)}
+        <option value={JSON.stringify(LUGAR_VACIO)}>Sin ubicar</option>
+        {sitios?.map(({ sala, estante, balda, texto, ejemplares }) => <option key={texto} value={JSON.stringify({ sala, estante, balda })}>{texto} ({ejemplares})</option>)}
       </select>
       </div>
       <div className="panel overflow-hidden">

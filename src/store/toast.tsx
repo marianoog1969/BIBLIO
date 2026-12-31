@@ -17,7 +17,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
 
   const avisar = useCallback((mensaje: string, tipo: Tipo = "ok") => {
     const id = ++contador;
-    setToasts((t) => [...t, { id, tipo, mensaje }]);
+    setToasts([{ id, tipo, mensaje }]); // el más reciente sustituye al anterior
     // Los errores se quedan más tiempo en pantalla.
     setTimeout(() => setToasts((t) => t.filter((x) => x.id !== id)), tipo === "ok" ? 5000 : 9000);
   }, []);
@@ -32,14 +32,15 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   return (
     <Ctx.Provider value={{ avisar }}>
       {children}
-      <div className="fixed bottom-4 right-4 z-[200] flex flex-col gap-2 w-80">
+      {/* Arriba y en el centro, y sin capturar los clics, para no estorbar a lo que hay debajo. */}
+      <div className="fixed top-3 left-1/2 -translate-x-1/2 z-[200] flex flex-col gap-2 w-96 pointer-events-none">
         {toasts.map((t) => {
           const Icono = icono[t.tipo];
           return (
             <div key={t.id} className={`flex items-start gap-2 border rounded-lg px-3 py-2 shadow ${color[t.tipo]}`}>
               <Icono className="w-4 h-4 mt-0.5 shrink-0" />
               <span className="text-sm flex-1">{t.mensaje}</span>
-              <button onClick={() => quitar(t.id)} className="opacity-60 hover:opacity-100"><X className="w-4 h-4" /></button>
+              <button onClick={() => quitar(t.id)} aria-label="Cerrar aviso" className="pointer-events-auto opacity-60 hover:opacity-100"><X className="w-4 h-4" /></button>
             </div>
           );
         })}

@@ -1,6 +1,6 @@
 // libros.rs — catálogo propio: libros y sus ejemplares.
 
-use crate::{auditoria, db, isbn, sesion::Estado, ubicacion::Ubicacion};
+use crate::{auditoria, db, isbn, sesion::Estado, ubicacion::{self, Ubicacion}};
 use rusqlite::{params, Connection, OptionalExtension, Row};
 use serde::{Deserialize, Serialize};
 use tauri::State;
@@ -132,7 +132,7 @@ pub fn guardar(c: &Connection, l: &Libro, ejemplares: i64, lugar: &Ubicacion, qu
 /// Código E000001, E000002…: la letra evita confundirlo con un ISBN.
 fn crear_ejemplares(c: &Connection, libro: i64, n: i64, lugar: &Ubicacion) -> Result<(), String> {
     if !(1..=100).contains(&n) { return Err("Indica entre 1 y 100 ejemplares.".into()); }
-    let u = lugar.limpia();
+    let u = ubicacion::elegida(c, lugar)?;
     for _ in 0..n {
         let sig: i64 = c.query_row("SELECT COALESCE(MAX(CAST(SUBSTR(codigo, 2) AS INTEGER)), 0) + 1 FROM ejemplares", [], |r| r.get(0)).map_err(db::err)?;
         c.execute("INSERT INTO ejemplares(libro_id, codigo, sala, estante, balda) VALUES (?1,?2,?3,?4,?5)", params![libro, format!("E{sig:06}"), u.sala, u.estante, u.balda]).map_err(db::err)?;

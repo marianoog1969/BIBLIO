@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { api, desdeCatalogo, Lugar } from "../api";
 import { Chip, Modal, useAccion } from "../ui";
 import LibroForm from "./LibroForm";
-import { CamposLugar, useLugar } from "./Ubicacion";
+import { CamposLugar, lugarValido, useLugar, useSitios } from "./Ubicacion";
 
 type Estado = "espera" | "buscando" | "guardado" | "existe" | "nada" | "error";
 interface Fila { n: number; codigo: string; lugar: Lugar; estado: Estado; texto: string; id?: number }
@@ -12,12 +12,16 @@ export default function AltaSerie({ onCerrar }: { onCerrar: () => void }) {
   const [filas, setFilas] = useState<Fila[]>([]);
   const [codigo, setCodigo] = useState("");
   const [lugar, setLugar] = useLugar();
+  const sitios = useSitios();
+  const listo = sitios !== null && lugarValido(lugar, sitios);
   const [aMano, setAMano] = useState<Fila | null>(null);
   const entrada = useRef<HTMLInputElement>(null);
   const cadena = useRef<Promise<void>>(Promise.resolve());
   const contador = useRef(0);
   const vivo = useRef(true);
   const accion = useAccion();
+  // Al completar la ubicación, el cursor vuelve al campo del código.
+  useEffect(() => { if (listo) entrada.current?.focus(); }, [listo, lugar]);
   useEffect(() => { vivo.current = true; return () => { vivo.current = false; }; }, []);
 
   const poner = (n: number, c: Partial<Fila>) => setFilas((v) => v.map((f) => (f.n === n ? { ...f, ...c } : f)));
@@ -55,8 +59,8 @@ export default function AltaSerie({ onCerrar }: { onCerrar: () => void }) {
   return (
     <Modal titulo="Alta en serie" onCerrar={onCerrar} ancho="max-w-3xl">
       <p className="text-sm text-gray-600 mb-3">Lee los códigos de barras uno tras otro, sin esperar. Cada libro se descarga y se guarda con un ejemplar en la ubicación indicada.</p>
-      <div className="mb-4"><CamposLugar valor={lugar} poner={setLugar} /></div>
-      <input ref={entrada} autoFocus className="campo text-lg" value={codigo} placeholder="Lee un código de barras" aria-label="Código de barras"
+      <div className="mb-4"><CamposLugar valor={lugar} poner={setLugar} sitios={sitios} /></div>
+      <input ref={entrada} disabled={!listo} className="campo text-lg" value={codigo} placeholder={listo ? "Lee un código de barras" : "Elige antes el estante y la balda"} aria-label="Código de barras"
         onChange={(e) => setCodigo(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); leer(); } }} />
       <p className="text-sm text-gray-500 my-3" role="status">Guardados: {filas.filter((f) => f.estado === "guardado").length}{pendientes > 0 && ` · Pendientes: ${pendientes}`}</p>
       {filas.length > 0 && (

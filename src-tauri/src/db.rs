@@ -3,7 +3,7 @@
 use rusqlite::{functions::FunctionFlags, Connection};
 use std::path::PathBuf;
 
-pub const VERSION_ESQUEMA: i64 = 3;
+pub const VERSION_ESQUEMA: i64 = 4;
 
 pub fn ruta_db() -> PathBuf {
     let mut p = std::env::current_exe().unwrap_or_else(|_| PathBuf::from("."));
@@ -60,6 +60,16 @@ pub fn preparar(conn: &Connection) -> Result<(), String> {
             ALTER TABLE ejemplares ADD COLUMN estante TEXT NOT NULL DEFAULT '';
             ALTER TABLE ejemplares ADD COLUMN balda TEXT NOT NULL DEFAULT '';
             PRAGMA user_version = 3; COMMIT;").map_err(err)?;
+    }
+    if version < 4 {
+        // Lista de ubicaciones para elegir; recoge las que ya se habían escrito a mano.
+        conn.execute_batch("BEGIN;
+            CREATE TABLE ubicaciones (
+                sala TEXT NOT NULL, estante TEXT NOT NULL, balda TEXT NOT NULL,
+                PRIMARY KEY (sala, estante, balda)
+            );
+            INSERT INTO ubicaciones SELECT DISTINCT sala, estante, balda FROM ejemplares WHERE sala || estante || balda <> '';
+            PRAGMA user_version = 4; COMMIT;").map_err(err)?;
     }
     Ok(())
 }
@@ -140,6 +150,17 @@ CREATE INDEX ix_prestamos_lector ON prestamos(lector_id);
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn la_version_4_recoge_lo_escrito_a_mano() {
+        let c = super::prueba();
+        c.execute_batch("DROP TABLE ubicaciones; PRAGMA user_version = 3;
+            INSERT INTO libros(titulo, creado) VALUES ('Uno', '');
+            INSERT INTO ejemplares(libro_id, codigo, sala, estante, balda) VALUES (1,'E000001','A','3','2'), (1,'E000002','A','3','2'), (1,'E000003','','','');").unwrap();
+        super::preparar(&c).unwrap();
+        let s = crate::ubicacion::sitios(&c).unwrap();
+        assert_eq!((s.len(), s[0].texto.as_str(), s[0].ejemplares), (1, "Sala A · Estante 3 · Balda 2", 2));
+    }
+
     #[test]
     fn actualiza_desde_la_version_1() {
         let c = rusqlite::Connection::open_in_memory().unwrap();

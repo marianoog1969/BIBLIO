@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Download, Search } from "lucide-react";
 import { api, desdeCatalogo, FichaCatalogo, Libro, LIBRO_VACIO } from "../api";
 import { Campo, Modal, useAccion } from "../ui";
-import { CamposLugar, useLugar } from "./Ubicacion";
+import { CamposLugar, lugarValido, useLugar, useSitios } from "./Ubicacion";
 
 interface Props { libro?: Libro; isbnInicial?: string; onCerrar: () => void; onGuardado: (id: number) => void; onExiste?: (id: number) => void }
 
@@ -10,6 +10,7 @@ export default function LibroForm({ libro, isbnInicial = "", onCerrar, onGuardad
   const [l, setL] = useState<Libro>(libro ?? { ...LIBRO_VACIO, isbn: isbnInicial });
   const [n, setN] = useState(1);
   const [lugar, setLugar] = useLugar();
+  const sitios = useSitios();
   const [ocupado, setOcupado] = useState(false);
   const [opciones, setOpciones] = useState<FichaCatalogo[]>([]);
   const [texto, setTexto] = useState("");
@@ -104,12 +105,12 @@ export default function LibroForm({ libro, isbnInicial = "", onCerrar, onGuardad
         {campo("idioma", "Idioma", "col-span-1")}
         {campo("cdu", "CDU", "col-span-2")}
         {campo("materias", "Materias", "col-span-6")}
-        {esNuevo && <div className="col-span-6"><CamposLugar valor={lugar} poner={setLugar} /></div>}
+        {esNuevo && <div className="col-span-6"><CamposLugar valor={lugar} poner={setLugar} sitios={sitios} /></div>}
         <Campo label="Notas" className="col-span-6"><textarea className="campo" rows={2} value={l.notas} onChange={(e) => setL({ ...l, notas: e.target.value })} /></Campo>
         <div className="col-span-6 flex items-end justify-end gap-2">
           {esNuevo && <Campo label="Ejemplares" className="w-24 mr-auto"><input type="number" min={1} max={100} className="campo" value={n} onChange={(e) => setN(Number(e.target.value))} /></Campo>}
           <button type="button" className="btn-s" onClick={onCerrar}>Cancelar</button>
-          <button className="btn-p" disabled={ocupado}>Guardar</button>
+          <button className="btn-p" disabled={ocupado || (esNuevo && !lugarValido(lugar, sitios))}>Guardar</button>
         </div>
       </form>
     </Modal>

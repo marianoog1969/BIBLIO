@@ -33,10 +33,12 @@ const SECCIONES: Seccion[] = [
     <p><b>Libros iguales:</b> comparten ISBN, así que se distinguen por su etiqueta. En <b>Etiquetas</b> se crea un PDF para hojas de 24 (70 × 37 mm) con el título, la signatura y el código de cada ejemplar. Pega la etiqueta que corresponda en cada copia y léela al prestar y al devolver.</p>
     <p>Un libro que se ha prestado alguna vez no se puede eliminar, para no perder el historial: da de baja sus ejemplares.</p></> },
   { id: "ubicacion", titulo: "Ubicación", contenido: <>
-    <p>Cada ejemplar tiene su <b>sala</b>, su <b>estante</b> y su <b>balda</b>. Puedes usar números o nombres, y dejar en blanco lo que no uses. La signatura es aparte y es la misma para todas las copias del libro.</p>
+    <p>Cada ejemplar tiene su <b>sala</b>, su <b>estante</b> y su <b>balda</b>. La signatura es aparte y es la misma para todas las copias del libro.</p>
+    <p>Primero se crean en el menú <b>Ubicaciones</b>. Escribe la sala, los estantes y las baldas de cada estante: con «1-6» y «1-5» se crean seis estantes de cinco baldas. Ahí también se cambian de nombre o se eliminan, si no tienen libros.</p>
+    <p>Después se eligen de una lista:</p>
     <ul>
-      <li><b>Al dar de alta:</b> rellena la ubicación una vez. La aplicación la recuerda para los libros siguientes, también en el alta en serie.</li>
-      <li><b>Libros ya dados de alta:</b> pulsa <b>Colocar</b>, indica una balda y lee los libros que hay en ella.</li>
+      <li><b>Al dar de alta:</b> elige la ubicación una vez. La aplicación la recuerda para los libros siguientes, también en el alta en serie.</li>
+      <li><b>Libros ya dados de alta:</b> pulsa <b>Colocar</b>, elige una balda y lee los libros que hay en ella.</li>
       <li><b>Un solo ejemplar:</b> cámbialo en la ficha del libro, con el botón <b>Ubicación</b>.</li>
     </ul>
     <p>En Libros puedes filtrar por ubicación. Al devolver un libro, el aviso dice dónde colocarlo. En Informes, el <b>inventario por ubicación</b> sirve para repasar las estanterías.</p></> },
