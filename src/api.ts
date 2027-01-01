@@ -3,7 +3,7 @@ import { invoke } from "@tauri-apps/api/core";
 
 export interface Libro {
   id: number | null; isbn: string; titulo: string; subtitulo: string; autores: string; editorial: string; lugar: string;
-  anio: string; paginas: string; idioma: string; coleccion: string; cdu: string; materias: string; signatura: string;
+  anio: string; paginas: string; idioma: string; coleccion: string; cdu: string; materias: string;
   notas: string; fuente: string; total: number; disponibles: number; ubicaciones: string[];
 }
 /** Sala, estante y balda. */
@@ -28,18 +28,20 @@ export interface Resumen { libros: number; ejemplares: number; lectores: number;
 export interface Usuario { id: number; usuario: string; nombre: string; rolId: number; rol: string; activo: boolean }
 export interface Rol { id: number; nombre: string }
 export interface InfoCatalogo { libros: number; cargado: string }
+/** Medida de la etiqueta de un rollo, en milímetros. */
+export interface Rollo { ancho: number; alto: number }
 export interface Config { diasPrestamo: number; maxPrestamos: number; maxRenovaciones: number; bloquearVencidos: boolean }
 
 export const LIBRO_VACIO: Libro = {
   id: null, isbn: "", titulo: "", subtitulo: "", autores: "", editorial: "", lugar: "", anio: "", paginas: "", idioma: "",
-  coleccion: "", cdu: "", materias: "", signatura: "", notas: "", fuente: "", total: 0, disponibles: 0, ubicaciones: [],
+  coleccion: "", cdu: "", materias: "", notas: "", fuente: "", total: 0, disponibles: 0, ubicaciones: [],
 };
 export const LECTOR_VACIO: Lector = {
   id: null, numero: "", nombre: "", apellidos: "", documento: "", telefono: "", email: "", notas: "", activo: true, alta: "", prestados: 0, vencidos: 0,
 };
 
-/** Ficha del catálogo externo → libro, con la CDU como signatura propuesta. */
-export const desdeCatalogo = (f: FichaCatalogo): Libro => ({ ...LIBRO_VACIO, ...f, signatura: f.cdu });
+/** Ficha del catálogo externo → libro. */
+export const desdeCatalogo = (f: FichaCatalogo): Libro => ({ ...LIBRO_VACIO, ...f });
 
 export const api = {
   buscarIsbn: (codigo: string) => invoke<FichaCatalogo[]>("buscar_isbn_catalogo", { codigo }),
@@ -63,8 +65,8 @@ export const api = {
   lectorPorNumero: (numero: string) => invoke<Lector | null>("lector_por_numero", { numero }),
   pendientesEtiquetas: () => invoke<Pendientes>("pendientes_etiquetas"),
   pendientesCarnes: () => invoke<Pendientes>("pendientes_carnes"),
-  imprimirEtiquetas: (libro: number | null, todos: boolean, desde: number) => invoke<string>("imprimir_etiquetas", { libro, todos, desde }),
-  imprimirCarnes: (lector: number | null, todos: boolean) => invoke<string>("imprimir_carnes", { lector, todos }),
+  imprimirEtiquetas: (libro: number | null, ejemplar: number | null, todos: boolean, desde: number, rollo: Rollo | null) => invoke<string>("imprimir_etiquetas", { libro, ejemplar, todos, desde, rollo }),
+  imprimirCarnes: (lector: number | null, todos: boolean, rollo: Rollo | null) => invoke<string>("imprimir_carnes", { lector, todos, rollo }),
   ejemplaresLibres: (codigo: string) => invoke<string[]>("ejemplares_libres", { codigo }),
   resumen: () => invoke<Resumen>("resumen"),
   prestamos: (filtro: string, q = "", lector: number | null = null) => invoke<Pagina<Prestamo>>("listar_prestamos", { filtro, q, lector }),

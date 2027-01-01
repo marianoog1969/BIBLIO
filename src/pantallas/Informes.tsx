@@ -5,7 +5,7 @@ import { useToast } from "../store/toast";
 import { Cabecera, useAccion } from "../ui";
 
 const LISTADOS = [
-  { id: "libros", titulo: "Catálogo de libros", desc: "Todos los libros, con signatura y ejemplares disponibles.", permiso: "libros.ver" },
+  { id: "libros", titulo: "Catálogo de libros", desc: "Todos los libros, con ISBN y ejemplares disponibles.", permiso: "libros.ver" },
   { id: "ubicaciones", titulo: "Inventario por ubicación", desc: "Cada ejemplar en su sala, estante y balda, para repasar las estanterías.", permiso: "libros.ver" },
   { id: "activos", titulo: "Préstamos en curso", desc: "Lo que está prestado ahora, ordenado por vencimiento.", permiso: "prestamos.ver" },
   { id: "vencidos", titulo: "Préstamos vencidos", desc: "Libros que ya deberían estar devueltos.", permiso: "prestamos.ver" },

@@ -10,7 +10,7 @@ import { MoverEjemplar } from "./Ubicacion";
 export default function LibroFicha({ id, onCerrar }: { id: number; onCerrar: () => void }) {
   const [f, recargar] = useDatos(() => api.libro(id), [id]);
   const [editando, setEditando] = useState(false);
-  const [etiquetas, setEtiquetas] = useState(false);
+  const [etiquetas, setEtiquetas] = useState<Ejemplar | true | null>(null);
   const [mover, setMover] = useState<Ejemplar | null>(null);
   const { confirmar } = useConfirm();
   const accion = useAccion();
@@ -18,12 +18,12 @@ export default function LibroFicha({ id, onCerrar }: { id: number; onCerrar: () 
   const { libro: l, ejemplares } = f;
   if (editando) return <LibroForm libro={l} onCerrar={() => setEditando(false)} onGuardado={() => { setEditando(false); recargar(); }} />;
 
-  if (etiquetas) return <ImprimirEtiquetas libro={id} onCerrar={() => setEtiquetas(false)} />;
+  if (etiquetas) return <ImprimirEtiquetas libro={id} ejemplar={etiquetas === true ? undefined : etiquetas} onCerrar={() => setEtiquetas(null)} />;
 
   if (mover) return <MoverEjemplar ejemplar={mover} onCerrar={() => { setMover(null); recargar(); }} />;
 
   const datos = [["Autores", l.autores], ["Publicación", [l.lugar, l.editorial, l.anio].filter(Boolean).join(", ")], ["Páginas", l.paginas],
-    ["Colección", l.coleccion], ["Idioma", l.idioma], ["ISBN", l.isbn], ["CDU", l.cdu], ["Signatura", l.signatura], ["Materias", l.materias],
+    ["Colección", l.coleccion], ["Idioma", l.idioma], ["ISBN", l.isbn], ["CDU", l.cdu], ["Materias", l.materias],
     ["Notas", l.notas], ["Datos de", l.fuente]].filter((d) => d[1]);
   const estado = (e: Ejemplar) => e.vence !== null
     ? <Chip color="ambar">Prestado{e.lector ? ` a ${e.lector}` : ""} hasta el {fecha(e.vence)}</Chip>
@@ -37,7 +37,7 @@ export default function LibroFicha({ id, onCerrar }: { id: number; onCerrar: () 
       </dl>
       <div className="flex items-center mb-2">
         <h3 className="font-bold mr-auto">Ejemplares</h3>
-        {puede("libros.editar") && <button className="btn-m mr-2" onClick={() => setEtiquetas(true)}>Imprimir etiquetas</button>}
+        {puede("libros.editar") && <button className="btn-m mr-2" onClick={() => setEtiquetas(true)}>Imprimir todas las etiquetas</button>}
         {puede("libros.editar") && <button className="btn-m" onClick={() => accion(() => api.anadirEjemplares(id, 1), "Ejemplar añadido.").then(recargar)}>Añadir ejemplar</button>}
       </div>
       <ul className="panel divide-y divide-gray-200 text-sm">
@@ -45,6 +45,7 @@ export default function LibroFicha({ id, onCerrar }: { id: number; onCerrar: () 
           <li key={e.id} className="flex items-center gap-3 px-3 py-2">
             <span className="tabular-nums">{e.codigo}</span>
             <span className="flex-1 min-w-0"><span className="block">{e.ubicacion || <span className="text-gray-500">Sin ubicar</span>}</span>{estado(e)}</span>
+            {puede("libros.editar") && e.estado === "activo" && <button className="btn-m" aria-label={`Imprimir etiqueta de ${e.codigo}`} onClick={() => setEtiquetas(e)}>Etiqueta</button>}
             {puede("libros.editar") && <button className="btn-m" aria-label={`Cambiar ubicación de ${e.codigo}`} onClick={() => setMover(e)}>Ubicación</button>}
             {puede("libros.editar") && e.vence === null && (
               <select className="campo !w-auto !py-1" aria-label={`Estado de ${e.codigo}`} value={e.estado}

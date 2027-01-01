@@ -20,7 +20,7 @@ export default function LibroForm({ libro, isbnInicial = "", onCerrar, onGuardad
   const esNuevo = !libro;
 
   // Conserva lo que es propio de la biblioteca y no viene del catálogo.
-  const usar = (f: FichaCatalogo) => setL((a) => ({ ...desdeCatalogo(f), id: a.id, isbn: f.isbn || a.isbn, notas: a.notas, signatura: a.signatura || f.cdu }));
+  const usar = (f: FichaCatalogo) => setL((a) => ({ ...desdeCatalogo(f), id: a.id, isbn: f.isbn || a.isbn, notas: a.notas }));
 
   const buscarIsbn = async (codigo = l.isbn) => {
     if (!codigo.trim() || ocupado) return;
@@ -93,8 +93,7 @@ export default function LibroForm({ libro, isbnInicial = "", onCerrar, onGuardad
       </div>
 
       <form onSubmit={guardar} className="grid grid-cols-6 gap-4">
-        {campo("titulo", "Título", "col-span-4", { required: true, ref: refTitulo })}
-        {campo("signatura", "Signatura", "col-span-2")}
+        {campo("titulo", "Título", "col-span-6", { required: true, ref: refTitulo })}
         {campo("subtitulo", "Subtítulo", "col-span-3")}
         {campo("autores", "Autores (separados por ;)", "col-span-3")}
         {campo("editorial", "Editorial", "col-span-2")}

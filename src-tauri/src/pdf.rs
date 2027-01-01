@@ -9,6 +9,8 @@ const W: f32 = 210.0 * MM;
 const H: f32 = 297.0 * MM;
 const MARGEN: f32 = 18.0 * MM;
 const ESCUDO: &[u8] = include_bytes!("../assets/escudo.png");
+/// Punto de una impresora de etiquetas de 203 ppp (8 puntos por milímetro).
+const PUNTO: f32 = MM / 8.0;
 const LETRA: f32 = 8.0;
 const INTERLINEA: f32 = 10.0;
 const RELLENO: f32 = 3.0;
@@ -86,6 +88,15 @@ impl Lienzo {
     }
     fn centrado(&mut self, x: f32, y: f32, tam: f32, negrita: bool, gris: f32, s: &str) {
         self.texto(x - ancho(s, negrita, tam) / 2.0, y, tam, negrita, gris, s);
+    }
+    /// Code 128 para impresora térmica: cada barra ocupa un número entero de puntos, para que salga nítida.
+    fn barras_rollo(&mut self, x: f32, y: f32, max: f32, alto: f32, codigo: &str) -> Result<(), String> {
+        let total = code128(codigo)?.iter().map(|b| *b as u32).sum::<u32>() as f32;
+        let puntos = (max / (total + 20.0) / PUNTO).floor().min(3.0);
+        if puntos < 2.0 { return Err(format!("El código «{codigo}» no cabe en una etiqueta tan estrecha. Usa una más ancha.")); }
+        let modulo = puntos * PUNTO;
+        let izq = ((x - total * modulo / 2.0) / PUNTO).round() * PUNTO;
+        self.barras(izq + total * modulo / 2.0, y, (total + 20.0) * modulo, alto, codigo)
     }
     /// Code 128 centrado en `x`, sin pasar de `max` de ancho (incluidos los márgenes blancos).
     fn barras(&mut self, x: f32, y: f32, max: f32, alto: f32, codigo: &str) -> Result<(), String> {
@@ -185,11 +196,11 @@ pub fn tabla(titulo: &str, subtitulo: &str, columnas: &[(&str, f32)], filas: &[V
         p.texto(MARGEN, 12.0 * MM, 7.0, false, 0.42, "CIS «Guillermo Miranda» — Murcia");
         p.derecha(W - MARGEN, 12.0 * MM, 7.0, false, 0.42, &format!("Pág. {} de {total}", i + 1));
     }
-    montar(paginas)
+    montar(paginas, (W, H))
 }
 
 /// Objetos: 1 catálogo, 2 páginas, 3-4 fuentes, 5 escudo, y dos por página.
-fn montar(paginas: Vec<Lienzo>) -> Result<Vec<u8>, String> {
+fn montar(paginas: Vec<Lienzo>, (ancho, alto): (f32, f32)) -> Result<Vec<u8>, String> {
     let mut lector = png::Decoder::new(ESCUDO).read_info().map_err(|e| e.to_string())?;
     let mut buf = vec![0; lector.output_buffer_size()];
     let info = lector.next_frame(&mut buf).map_err(|e| e.to_string())?;
@@ -203,7 +214,7 @@ fn montar(paginas: Vec<Lienzo>) -> Result<Vec<u8>, String> {
         flujo(&format!("/Type /XObject /Subtype /Image /Width {} /Height {} /ColorSpace /DeviceGray /BitsPerComponent 8", info.width, info.height), &buf[..info.buffer_size()]),
     ];
     for (i, p) in paginas.into_iter().enumerate() {
-        objetos.push(format!("<< /Type /Page /Parent 2 0 R /MediaBox [0 0 {W:.2} {H:.2}] /Contents {} 0 R /Resources << /Font << /F1 3 0 R /F2 4 0 R >> /XObject << /Im1 5 0 R >> >> >>", 7 + i * 2).into_bytes());
+        objetos.push(format!("<< /Type /Page /Parent 2 0 R /MediaBox [0 0 {ancho:.2} {alto:.2}] /Contents {} 0 R /Resources << /Font << /F1 3 0 R /F2 4 0 R >> /XObject << /Im1 5 0 R >> >> >>", 7 + i * 2).into_bytes());
         objetos.push(flujo("", &p.ops));
     }
     let mut out = b"%PDF-1.4\n%\xE2\xE3\xCF\xD3\n".to_vec();
@@ -248,7 +259,7 @@ fn code128(s: &str) -> Result<Vec<u8>, String> {
 }
 
 pub struct Carne { pub numero: String, pub nombre: String }
-pub struct Etiqueta { pub codigo: String, pub titulo: String, pub signatura: String }
+pub struct Etiqueta { pub codigo: String, pub titulo: String }
 
 /// Carnés de 85,6 × 54 mm (tamaño tarjeta), diez por hoja, con línea de corte.
 pub fn carnes(lista: &[Carne]) -> Result<Vec<u8>, String> {
@@ -272,7 +283,7 @@ pub fn carnes(lista: &[Carne]) -> Result<Vec<u8>, String> {
         }
         paginas.push(l);
     }
-    montar(paginas)
+    montar(paginas, (W, H))
 }
 
 /// Hoja A4 de 24 etiquetas adhesivas de 70 × 37 mm. `desde` (1 a 24) aprovecha hojas empezadas.
@@ -286,10 +297,66 @@ pub fn etiquetas(lista: &[Etiqueta], desde: usize) -> Result<Vec<u8>, String> {
         let l = paginas.last_mut().unwrap();
         let (x, y) = ((i % 3) as f32 * w, H - 0.5 * MM - (i / 3 + 1) as f32 * h);
         let cx = x + w / 2.0;
-        for (j, t) in partir_en(&e.titulo, w - 12.0 * MM, false, 8.0, 2).iter().enumerate() { l.centrado(cx, y + h - 6.5 * MM - j as f32 * 3.3 * MM, 8.0, false, 0.1, t); }
-        if let Some(t) = partir_en(&e.signatura, w - 12.0 * MM, true, 10.0, 1).first() { l.centrado(cx, y + h - 14.5 * MM, 10.0, true, 0.1, t); }
+        for (j, t) in partir_en(&e.titulo, w - 12.0 * MM, true, 10.0, 3).iter().enumerate() { l.centrado(cx, y + h - 7.0 * MM - j as f32 * 4.2 * MM, 10.0, true, 0.1, t); }
         l.barras(cx, y + 8.5 * MM, w - 8.0 * MM, 11.5 * MM, &e.codigo)?;
         l.centrado(cx, y + 4.5 * MM, 9.0, true, 0.1, &e.codigo);
     }
-    montar(paginas)
+    montar(paginas, (W, H))
+}
+
+/// Medida de la etiqueta de un rollo, en milímetros.
+#[derive(serde::Deserialize, Clone, Copy, Debug)]
+pub struct Rollo { pub ancho: f32, pub alto: f32 }
+
+impl Rollo {
+    fn puntos(self, min: (f32, f32)) -> Result<(f32, f32), String> {
+        if !(min.0..=110.0).contains(&self.ancho) || !(min.1..=200.0).contains(&self.alto) {
+            return Err(format!("La etiqueta debe medir entre {} y 110 mm de ancho y entre {} y 200 mm de alto.", min.0, min.1));
+        }
+        Ok((self.ancho * MM, self.alto * MM))
+    }
+}
+
+/// Una etiqueta de libro por página, para impresora de rollo. Solo negro: las térmicas no imprimen grises.
+pub fn etiquetas_rollo(lista: &[Etiqueta], rollo: Rollo) -> Result<Vec<u8>, String> {
+    let (w, h) = rollo.puntos((40.0, 20.0))?;
+    let barra = (h * 0.38).min(14.0 * MM);
+    let hueco = h - 6.0 * MM - barra - 2.5 * MM; // para el título
+    let lineas = (hueco / (3.8 * MM)).floor().clamp(1.0, 3.0) as usize;
+    let paginas = lista.iter().map(|e| {
+        let mut l = Lienzo { ops: vec![] };
+        let titulo = partir_en(&e.titulo, w - 5.0 * MM, true, 9.0, lineas);
+        let alto = (titulo.len() - 1) as f32 * 3.8 * MM + 2.3 * MM;
+        let y = 6.0 * MM + barra + 0.5 * MM + (hueco + alto) / 2.0 - 2.3 * MM;
+        for (j, t) in titulo.iter().enumerate() { l.centrado(w / 2.0, y - j as f32 * 3.8 * MM, 9.0, true, 0.0, t); }
+        l.barras_rollo(w / 2.0, 6.0 * MM, w - 3.0 * MM, barra, &e.codigo)?;
+        l.centrado(w / 2.0, 2.3 * MM, 9.0, true, 0.0, &e.codigo);
+        Ok(l)
+    }).collect::<Result<Vec<_>, String>>()?;
+    montar(paginas, (w, h))
+}
+
+/// Un carné por página, para impresora de rollo. Si el rollo es estrecho y la etiqueta alta (62 × 90), va girado 90°.
+pub fn carnes_rollo(lista: &[Carne], rollo: Rollo) -> Result<Vec<u8>, String> {
+    let girar = rollo.ancho < 70.0 && rollo.alto > rollo.ancho;
+    let (pw, ph) = rollo.puntos(if girar { (40.0, 70.0) } else { (70.0, 40.0) })?;
+    let (w, h) = if girar { (ph, pw) } else { (pw, ph) };
+    let mx = 4.0 * MM;
+    let paginas = lista.iter().map(|c| {
+        let mut l = Lienzo { ops: vec![] };
+        if girar { let _ = writeln!(l.ops, "0 1 -1 0 {pw:.2} 0 cm"); }
+        l.texto(mx, h - 7.0 * MM, 12.0, true, 0.0, "BIBLIOTECA");
+        l.derecha(w - mx, h - 7.0 * MM, 8.5, false, 0.0, "Carné de lector");
+        l.caja(mx, h - 9.5 * MM, w - 2.0 * mx, 3.0 * PUNTO, 0.0);
+        for (j, t) in partir_en(&c.nombre, w - 2.0 * mx, true, 12.0, 2).iter().enumerate() { l.texto(mx, h - (15.0 + j as f32 * 5.0) * MM, 12.0, true, 0.0, t); }
+        let qr = (h - 27.0 * MM).clamp(13.0 * MM, 19.0 * MM);
+        l.qr(w - mx - qr, 4.0 * MM, qr, &c.numero)?;
+        let max = w - mx - qr - 2.0 * MM;
+        let alto = (qr - 4.5 * MM).min(13.0 * MM);
+        // Un número muy largo no cabe con barras de puntos enteros: se ajusta al hueco, y queda además el QR.
+        if l.barras_rollo(max / 2.0, 8.5 * MM, max, alto, &c.numero).is_err() { l.barras(max / 2.0, 8.5 * MM, max, alto, &c.numero)?; }
+        l.centrado(max / 2.0, 4.3 * MM, 10.0, true, 0.0, &c.numero);
+        Ok(l)
+    }).collect::<Result<Vec<_>, String>>()?;
+    montar(paginas, (pw, ph))
 }

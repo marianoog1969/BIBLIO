@@ -1,26 +1,64 @@
 // Impresión de etiquetas de libro y carnés de lector.
 import { useState } from "react";
-import { api, Pendientes } from "../api";
+import { api, Ejemplar, Pendientes, Rollo } from "../api";
 import { useToast } from "../store/toast";
 import { Campo, Modal, useAccion, useDatos } from "../ui";
 
-/** Con `libro`, solo sus ejemplares; sin él, todos los pendientes de la biblioteca. */
-export function ImprimirEtiquetas({ libro = null, onCerrar }: { libro?: number | null; onCerrar: () => void }) {
-  const [desde, setDesde] = useState(1);
+type Tipo = "etiquetas" | "carnes";
+interface Papel extends Rollo { rollo: boolean }
+const INICIAL: Record<Tipo, Papel> = { etiquetas: { rollo: false, ancho: 57, alto: 32 }, carnes: { rollo: false, ancho: 85.6, alto: 54 } };
+
+/** Papel usado la última vez en este ordenador. */
+function leerPapel(tipo: Tipo): Papel {
+  try { return { ...INICIAL[tipo], ...JSON.parse(localStorage.getItem(`papel.${tipo}`) ?? "{}") }; } catch { return INICIAL[tipo]; }
+}
+/** Medida del rollo, o null si se imprime en hojas A4. */
+export const rolloDe = (tipo: Tipo, p = leerPapel(tipo)): Rollo | null => (p.rollo ? { ancho: p.ancho, alto: p.alto } : null);
+
+function usePapel(tipo: Tipo) {
+  const [papel, setPapel] = useState(() => leerPapel(tipo));
+  return [papel, (p: Papel) => { setPapel(p); localStorage.setItem(`papel.${tipo}`, JSON.stringify(p)); }] as const;
+}
+
+function ElegirPapel({ papel, poner, a4, rollo, children }: { papel: Papel; poner: (p: Papel) => void; a4: string; rollo?: string; children?: React.ReactNode }) {
+  const medida = (k: "ancho" | "alto", label: string, min: number, max: number) => (
+    <Campo label={label} className="w-32"><input type="number" required min={min} max={max} step="0.1" className="campo" value={papel[k] || ""} onChange={(e) => poner({ ...papel, [k]: Number(e.target.value) })} /></Campo>);
   return (
-    <Imprimir titulo="Imprimir etiquetas" contar={libro === null ? api.pendientesEtiquetas : null} uno="etiqueta" varios="etiquetas"
-      imprimir={(todos) => api.imprimirEtiquetas(libro, todos, desde)} onCerrar={onCerrar}>
-      <p>Usa hojas A4 de 24 etiquetas adhesivas de 70 × 37 mm. Al imprimir, elige <b>tamaño real</b> o 100 %.</p>
-      <Campo label="Primera etiqueta libre de la hoja (1 a 24)" className="w-72">
-        <input type="number" min={1} max={24} className="campo" value={desde} onChange={(e) => setDesde(Number(e.target.value))} />
-      </Campo>
+    <>
+      <div className="flex gap-2" role="group" aria-label="Papel">
+        <button type="button" className="chip" aria-pressed={!papel.rollo} onClick={() => poner({ ...papel, rollo: false })}>Hoja A4</button>
+        <button type="button" className="chip" aria-pressed={papel.rollo} onClick={() => poner({ ...papel, rollo: true })}>Rollo de etiquetas</button>
+      </div>
+      {papel.rollo
+        ? <>
+            <p>Sale una por página, para impresora de etiquetas. Pon la medida de tu rollo y configúrala igual en la impresora.{rollo} Al imprimir, elige <b>tamaño real</b> o 100 %.</p>
+            <div className="flex gap-3">{medida("ancho", "Ancho (mm)", 1, 110)}{medida("alto", "Alto (mm)", 1, 200)}</div>
+          </>
+        : <><p>{a4} Al imprimir, elige <b>tamaño real</b> o 100 %.</p>{children}</>}
+    </>);
+}
+
+/** Con `ejemplar`, solo el suyo; con `libro`, los de ese libro; sin ninguno, todos los pendientes de la biblioteca. */
+export function ImprimirEtiquetas({ libro = null, ejemplar, onCerrar }: { libro?: number | null; ejemplar?: Ejemplar; onCerrar: () => void }) {
+  const [desde, setDesde] = useState(1);
+  const [papel, setPapel] = usePapel("etiquetas");
+  return (
+    <Imprimir titulo={ejemplar ? `Etiqueta de ${ejemplar.codigo}` : "Imprimir etiquetas"} contar={libro === null && !ejemplar ? api.pendientesEtiquetas : null} uno="etiqueta" varios="etiquetas"
+      imprimir={(todos) => api.imprimirEtiquetas(libro, ejemplar?.id ?? null, todos, desde, rolloDe("etiquetas", papel))} onCerrar={onCerrar}>
+      <ElegirPapel papel={papel} poner={setPapel} a4="Usa hojas de 24 etiquetas adhesivas de 70 × 37 mm.">
+        <Campo label="Primera etiqueta libre de la hoja (1 a 24), contando por filas" className="w-96">
+          <input type="number" min={1} max={24} className="campo" value={desde} onChange={(e) => setDesde(Number(e.target.value))} />
+        </Campo>
+      </ElegirPapel>
     </Imprimir>);
 }
 
 export function ImprimirCarnes({ onCerrar }: { onCerrar: () => void }) {
+  const [papel, setPapel] = usePapel("carnes");
   return (
-    <Imprimir titulo="Imprimir carnés" contar={api.pendientesCarnes} uno="carné" varios="carnés" imprimir={(todos) => api.imprimirCarnes(null, todos)} onCerrar={onCerrar}>
-      <p>Salen diez por hoja A4, en tamaño tarjeta y con líneas de corte. Llevan el nombre, el número, un código de barras y un QR.</p>
+    <Imprimir titulo="Imprimir carnés" contar={api.pendientesCarnes} uno="carné" varios="carnés" imprimir={(todos) => api.imprimirCarnes(null, todos, rolloDe("carnes", papel))} onCerrar={onCerrar}>
+      <ElegirPapel papel={papel} poner={setPapel} a4="Salen diez por hoja, en tamaño tarjeta y con líneas de corte."
+        rollo=" Si el rollo es estrecho, pon por ejemplo 62 × 90 y el carné sale girado." />
     </Imprimir>);
 }
 

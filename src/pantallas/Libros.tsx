@@ -65,11 +65,11 @@ export default function Libros({ lectura }: { lectura: Lectura | null }) {
       {datos && (datos.total === 0
         ? <Vacio>{q || lugar || situacion ? "Ningún libro coincide con la búsqueda." : "Todavía no hay libros. Pulsa «Añadir libro» y lee el código de barras."}</Vacio>
         : <div className="overflow-x-auto"><table className="tabla">
-            <thead><tr><th>Título</th><th>Autores</th><th>Signatura</th><th>Ubicación</th><th>Estado</th></tr></thead>
+            <thead><tr><th>Título</th><th>Autores</th><th>Ubicación</th><th>Estado</th></tr></thead>
             <tbody>{datos.filas.map((l: Libro) => (
               <tr key={l.id} className="cursor-pointer" onClick={() => setFicha(l.id)}>
                 <td className="min-w-[11rem]"><button className="font-semibold text-left hover:underline">{l.titulo}</button>{(l.subtitulo || l.editorial) && <span className="block text-gray-500">{l.subtitulo || [l.editorial, l.anio].filter(Boolean).join(", ")}</span>}</td>
-                <td>{l.autores}</td><td>{l.signatura}</td><td className="min-w-[8rem]">{l.ubicaciones.map((u) => <span key={u} className="block">{u}</span>)}</td>
+                <td>{l.autores}</td><td className="min-w-[8rem]">{l.ubicaciones.map((u) => <span key={u} className="block">{u}</span>)}</td>
                 <td className="whitespace-nowrap"><Estado l={l} /></td>
               </tr>))}</tbody>
           </table></div>)}

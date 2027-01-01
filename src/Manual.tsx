@@ -39,10 +39,10 @@ const SECCIONES: Seccion[] = [
     <p><b>Añadir libro:</b> lee el código de barras. Los datos salen del catálogo cargado en el ordenador. Si el libro no está, se buscan por internet en la Biblioteca Nacional de España y en Open Library. Revísalos y guarda. Si el libro no lleva ISBN, busca por título y autor o rellena los datos a mano.</p>
     <p><b>Alta en serie:</b> para muchos libros. Lee un código tras otro sin esperar; cada libro se guarda solo.</p>
     <p><b>Ejemplares:</b> cada copia física tiene su código, como E000001. Si tienes varias copias, añádelas en la ficha del libro. Ahí también se marcan como extraviadas o de baja.</p>
-    <p><b>Libros iguales:</b> comparten ISBN, así que se distinguen por su etiqueta. En <b>Etiquetas</b> se crea un PDF para hojas de 24 (70 × 37 mm) con el título, la signatura y el código de cada ejemplar. Pega la etiqueta que corresponda en cada copia y léela al prestar y al devolver.</p>
+    <p><b>Libros iguales:</b> comparten ISBN, así que se distinguen por su etiqueta. En <b>Etiquetas</b> se crea un PDF con el título y el código de cada ejemplar. Para sacar una sola pegatina, abre la ficha del libro y pulsa <b>Etiqueta</b> en ese ejemplar; en hoja A4 puedes elegir el hueco libre y aprovechar la misma hoja. Pega la etiqueta que corresponda en cada copia y léela al prestar y al devolver.</p>
     <p>Un libro que se ha prestado alguna vez no se puede eliminar, para no perder el historial: da de baja sus ejemplares.</p></> },
   { id: "ubicacion", titulo: "Ubicación", contenido: <>
-    <p>Cada ejemplar tiene su <b>sala</b>, su <b>estante</b> y su <b>balda</b>. La signatura es aparte y es la misma para todas las copias del libro.</p>
+    <p>Cada ejemplar tiene su <b>sala</b>, su <b>estante</b> y su <b>balda</b>.</p>
     <p>Primero se crean en <b>Ajustes</b>, <b>Ubicaciones</b>. Escribe la sala, los estantes y las baldas de cada estante: con «1-6» y «1-5» se crean seis estantes de cinco baldas. Ahí también se cambian de nombre o se eliminan, si no tienen libros.</p>
     <p>Después se eligen de una lista:</p>
     <ul>
@@ -60,6 +60,13 @@ const SECCIONES: Seccion[] = [
     <p><b>Renovar:</b> el plazo vuelve a contar desde hoy.</p>
     <p>Los días de préstamo, los libros por lector y las renovaciones se fijan en <b>Ajustes</b>, <b>Configuración</b>. De entrada son 21 días, 3 libros y 2 renovaciones.</p></> },
   { id: "informes", titulo: "Informes", contenido: <p>Cada listado sale en PDF con el membrete oficial, en Excel o en CSV. Se guarda en Descargas y se abre solo.</p> },
+  { id: "impresion", titulo: "Etiquetas y carnés en papel", contenido: <>
+    <p>Al imprimir etiquetas o carnés se elige el papel. La aplicación recuerda el último:</p>
+    <ul>
+      <li><b>Hoja A4:</b> 24 etiquetas adhesivas de 70 × 37 mm, o diez carnés en tamaño tarjeta con líneas de corte.</li>
+      <li><b>Rollo de etiquetas:</b> una por página, para impresoras de etiquetas. Escribe el ancho y el alto de la etiqueta. Las de libro miden 40 × 20 mm como mínimo, y los carnés, 70 × 40 mm. Con un rollo estrecho, como el de 62 mm, pon 62 de ancho y 90 de alto: el carné sale girado.</li>
+    </ul>
+    <p>La medida debe ser la misma en la aplicación, en la impresora y al imprimir el PDF, siempre a tamaño real. Un carné en papel adhesivo se pega sobre una tarjeta o una cartulina.</p></> },
   { id: "catalogo", titulo: "Catálogo sin internet", contenido: <>
     <p>La Biblioteca Nacional de España publica su catálogo de libros modernos. Si lo cargas, al leer un ISBN los datos salen sin conexión.</p>
     <ul>

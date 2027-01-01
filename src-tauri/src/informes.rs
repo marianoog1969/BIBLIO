@@ -19,21 +19,21 @@ pub fn componer(c: &Connection, tipo: &str, q: &str) -> Result<Listado, String> 
     Ok(match tipo {
         "libros" => Listado {
             titulo: "CATÁLOGO DE LIBROS", permiso: "libros.ver",
-            columnas: vec![("Título", 3.2), ("Autores", 2.4), ("Editorial", 1.5), ("Año", 0.6), ("ISBN", 1.35), ("Signatura", 1.1), ("Disp.", 0.6)],
+            columnas: vec![("Título", 3.2), ("Autores", 2.4), ("Editorial", 1.5), ("Año", 0.6), ("ISBN", 1.35), ("Disp.", 0.6)],
             filas: libros::buscar(c, q, None)?.filas.into_iter().map(|l| vec![
                 if l.subtitulo.is_empty() { l.titulo } else { format!("{}: {}", l.titulo, l.subtitulo) },
-                l.autores, l.editorial, l.anio, l.isbn, l.signatura, format!("{}/{}", l.disponibles, l.total)]).collect(),
+                l.autores, l.editorial, l.anio, l.isbn, format!("{}/{}", l.disponibles, l.total)]).collect(),
         },
         "ubicaciones" => {
-            let mut st = c.prepare(&format!("SELECT e.sala, e.estante, e.balda, l.titulo, l.autores, l.signatura, e.codigo,
+            let mut st = c.prepare(&format!("SELECT e.sala, e.estante, e.balda, l.titulo, l.autores, e.codigo,
                 EXISTS(SELECT 1 FROM prestamos p WHERE p.ejemplar_id = e.id AND p.devuelto IS NULL)
-                FROM ejemplares e JOIN libros l ON l.id = e.libro_id WHERE e.estado = 'activo' ORDER BY {}, norm(l.signatura), norm(l.titulo), e.id", ubicacion::ORDEN)).map_err(db::err)?;
+                FROM ejemplares e JOIN libros l ON l.id = e.libro_id WHERE e.estado = 'activo' ORDER BY {}, norm(l.titulo), e.id", ubicacion::ORDEN)).map_err(db::err)?;
             let filas = st.query_map([], |r| {
                 let u = Ubicacion::nueva(r.get(0)?, r.get(1)?, r.get(2)?);
-                Ok(vec![if u.vacia() { "Sin ubicar".into() } else { u.texto() }, r.get(3)?, r.get(4)?, r.get(5)?, r.get(6)?, if r.get(7)? { "Prestado".into() } else { "En su sitio".into() }])
+                Ok(vec![if u.vacia() { "Sin ubicar".into() } else { u.texto() }, r.get(3)?, r.get(4)?, r.get(5)?, if r.get(6)? { "Prestado".into() } else { "En su sitio".into() }])
             }).map_err(db::err)?.collect::<Result<_, _>>().map_err(db::err)?;
             Listado { titulo: "INVENTARIO POR UBICACIÓN", permiso: "libros.ver",
-                columnas: vec![("Ubicación", 2.2), ("Título", 2.8), ("Autores", 2.0), ("Signatura", 1.2), ("Ejemplar", 0.95), ("Estado", 0.95)], filas }
+                columnas: vec![("Ubicación", 2.2), ("Título", 2.8), ("Autores", 2.0), ("Ejemplar", 0.95), ("Estado", 0.95)], filas }
         }
         "lectores" => Listado {
             titulo: "LECTORES", permiso: "lectores.ver",
@@ -96,7 +96,7 @@ mod tests {
         let c = db::prueba();
         for i in 0..70 {
             libros::guardar(&c, &libros::Libro { titulo: format!("Título número {i} con acentos y eñes"), subtitulo: if i % 4 == 0 { "un subtítulo bastante largo que obliga a partir la línea en varias".into() } else { String::new() },
-                autores: "García Márquez, Gabriel; Łukasz, Żółć".into(), editorial: "Cátedra".into(), anio: "2024".into(), signatura: "821.134.2".into(), ..Default::default() }, 1, &Default::default(), "u").unwrap();
+                autores: "García Márquez, Gabriel; Łukasz, Żółć".into(), editorial: "Cátedra".into(), anio: "2024".into(), ..Default::default() }, 1, &Default::default(), "u").unwrap();
         }
         libros::guardar(&c, &libros::Libro { titulo: "Supercalifragilisticoespialidoso".repeat(6), ..Default::default() }, 1, &Default::default(), "u").unwrap();
         let l = componer(&c, "libros", "").unwrap();

@@ -119,7 +119,8 @@ CREATE TABLE libros (
     autores TEXT NOT NULL DEFAULT '', editorial TEXT NOT NULL DEFAULT '', lugar TEXT NOT NULL DEFAULT '',
     anio TEXT NOT NULL DEFAULT '', paginas TEXT NOT NULL DEFAULT '', idioma TEXT NOT NULL DEFAULT '',
     coleccion TEXT NOT NULL DEFAULT '', cdu TEXT NOT NULL DEFAULT '', materias TEXT NOT NULL DEFAULT '',
-    signatura TEXT NOT NULL DEFAULT '', notas TEXT NOT NULL DEFAULT '', fuente TEXT NOT NULL DEFAULT '',
+    signatura TEXT NOT NULL DEFAULT '', -- sin uso desde la 1.8; se conserva lo que ya hubiera
+    notas TEXT NOT NULL DEFAULT '', fuente TEXT NOT NULL DEFAULT '',
     creado TEXT NOT NULL
 );
 CREATE UNIQUE INDEX ux_libros_isbn ON libros(isbn) WHERE isbn IS NOT NULL;

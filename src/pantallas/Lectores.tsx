@@ -3,7 +3,7 @@ import { IdCard, Plus, Search } from "lucide-react";
 import { api, fecha, Lector, LECTOR_VACIO, Pagina, Prestamo } from "../api";
 import { Lectura } from "../App";
 import { useToast } from "../store/toast";
-import { ImprimirCarnes } from "./Imprimir";
+import { ImprimirCarnes, rolloDe } from "./Imprimir";
 import { puede } from "../store/auth";
 import { useConfirm } from "../store/confirm";
 import { Buscador, Campo, Chip, Modal, Recorte, useAccion, useDatos, Vacio } from "../ui";
@@ -72,7 +72,7 @@ function FichaLector({ lector, onCerrar }: { lector: Lector; onCerrar: () => voi
           {l.id && puede("lectores.eliminar") && <button type="button" className="btn-s mr-auto text-red-700" onClick={async () => {
             if (await confirmar(`¿Eliminar la ficha de ${l.nombre} ${l.apellidos}? No se puede deshacer.`) && await accion(() => api.eliminarLector(l.id!), "Lector eliminado.")) onCerrar();
           }}>Eliminar</button>}
-          {l.id && editar && <button type="button" className="btn-s" onClick={() => accion(async () => avisar(`Guardado en ${await api.imprimirCarnes(l.id, false)}`))}>Imprimir carné</button>}
+          {l.id && editar && <button type="button" className="btn-s" onClick={() => accion(async () => avisar(`Guardado en ${await api.imprimirCarnes(l.id, false, rolloDe("carnes"))}`))}>Imprimir carné</button>}
           <button type="button" className="btn-s" onClick={onCerrar}>{editar ? "Cancelar" : "Cerrar"}</button>
           {editar && <button className="btn-p">Guardar</button>}
         </div>

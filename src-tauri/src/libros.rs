@@ -12,7 +12,7 @@ pub const LIMITE: i64 = 200;
 pub struct Libro {
     pub id: Option<i64>, pub isbn: String, pub titulo: String, pub subtitulo: String, pub autores: String,
     pub editorial: String, pub lugar: String, pub anio: String, pub paginas: String, pub idioma: String,
-    pub coleccion: String, pub cdu: String, pub materias: String, pub signatura: String, pub notas: String,
+    pub coleccion: String, pub cdu: String, pub materias: String, pub notas: String,
     pub fuente: String, pub total: i64, pub disponibles: i64, pub ubicaciones: Vec<String>,
 }
 
@@ -27,7 +27,7 @@ pub struct FichaLibro { pub libro: Libro, pub ejemplares: Vec<Ejemplar> }
 pub struct Pagina<T> { pub filas: Vec<T>, pub total: i64 }
 
 const CAMPOS: &str = "l.id, COALESCE(l.isbn,''), l.titulo, l.subtitulo, l.autores, l.editorial, l.lugar, l.anio, l.paginas, l.idioma,
-    l.coleccion, l.cdu, l.materias, l.signatura, l.notas, l.fuente,
+    l.coleccion, l.cdu, l.materias, l.notas, l.fuente,
     (SELECT COUNT(*) FROM ejemplares e WHERE e.libro_id = l.id AND e.estado = 'activo'),
     (SELECT COUNT(*) FROM ejemplares e WHERE e.libro_id = l.id AND e.estado = 'activo'
         AND NOT EXISTS (SELECT 1 FROM prestamos p WHERE p.ejemplar_id = e.id AND p.devuelto IS NULL)),
@@ -35,11 +35,11 @@ const CAMPOS: &str = "l.id, COALESCE(l.isbn,''), l.titulo, l.subtitulo, l.autore
         FROM ejemplares e WHERE e.libro_id = l.id AND e.estado = 'activo' AND e.sala || e.estante || e.balda <> ''))";
 
 fn fila(r: &Row) -> rusqlite::Result<Libro> {
-    let sitios: Option<String> = r.get(18)?;
+    let sitios: Option<String> = r.get(17)?;
     Ok(Libro {
         id: r.get(0)?, isbn: r.get(1)?, titulo: r.get(2)?, subtitulo: r.get(3)?, autores: r.get(4)?, editorial: r.get(5)?,
         lugar: r.get(6)?, anio: r.get(7)?, paginas: r.get(8)?, idioma: r.get(9)?, coleccion: r.get(10)?, cdu: r.get(11)?,
-        materias: r.get(12)?, signatura: r.get(13)?, notas: r.get(14)?, fuente: r.get(15)?, total: r.get(16)?, disponibles: r.get(17)?,
+        materias: r.get(12)?, notas: r.get(13)?, fuente: r.get(14)?, total: r.get(15)?, disponibles: r.get(16)?,
         ubicaciones: sitios.iter().flat_map(|s| s.split('\u{1e}')).map(|s| {
             let mut p = s.split('\u{1f}').map(String::from);
             Ubicacion::nueva(p.next().unwrap_or_default(), p.next().unwrap_or_default(), p.next().unwrap_or_default()).texto()
@@ -58,7 +58,7 @@ pub fn buscar_en(c: &Connection, q: &str, lugar: Option<&Ubicacion>, estado: &st
         Ok(i) => vec![db::patron(&i)],
         Err(_) => q.split_whitespace().map(db::patron).collect(),
     };
-    let texto = "norm(COALESCE(l.isbn,'') || ' ' || l.titulo || ' ' || l.subtitulo || ' ' || l.autores || ' ' || l.editorial || ' ' || l.materias || ' ' || l.cdu || ' ' || l.signatura || ' ' || l.coleccion)";
+    let texto = "norm(COALESCE(l.isbn,'') || ' ' || l.titulo || ' ' || l.subtitulo || ' ' || l.autores || ' ' || l.editorial || ' ' || l.materias || ' ' || l.cdu || ' ' || l.coleccion)";
     let mut donde = if palabras.is_empty() { "1".to_string() } else {
         (1..=palabras.len()).map(|i| format!("({texto} LIKE ?{i} ESCAPE '\\' OR EXISTS (SELECT 1 FROM ejemplares e WHERE e.libro_id = l.id AND norm(e.codigo) LIKE ?{i} ESCAPE '\\'))")).collect::<Vec<_>>().join(" AND ")
     };
@@ -114,18 +114,18 @@ pub fn guardar(c: &Connection, l: &Libro, ejemplares: i64, lugar: &Ubicacion, qu
     let tx = c.unchecked_transaction().map_err(db::err)?;
     let t = |s: &str| s.trim().to_string();
     let datos = params![isbn, titulo, t(&l.subtitulo), t(&l.autores), t(&l.editorial), t(&l.lugar), t(&l.anio), t(&l.paginas),
-        t(&l.idioma), t(&l.coleccion), t(&l.cdu), t(&l.materias), t(&l.signatura), t(&l.notas), t(&l.fuente),
+        t(&l.idioma), t(&l.coleccion), t(&l.cdu), t(&l.materias), t(&l.notas), t(&l.fuente),
         l.id.map(|i| i.to_string()).unwrap_or_else(db::ahora)];
     let id = match l.id {
         Some(id) => {
             let n = tx.execute("UPDATE libros SET isbn=?1, titulo=?2, subtitulo=?3, autores=?4, editorial=?5, lugar=?6, anio=?7, paginas=?8,
-                idioma=?9, coleccion=?10, cdu=?11, materias=?12, signatura=?13, notas=?14, fuente=?15 WHERE id = CAST(?16 AS INTEGER)", datos).map_err(db::err)?;
+                idioma=?9, coleccion=?10, cdu=?11, materias=?12, notas=?13, fuente=?14 WHERE id = CAST(?15 AS INTEGER)", datos).map_err(db::err)?;
             if n == 0 { return Err("El libro ya no existe.".into()); }
             id
         }
         None => {
-            tx.execute("INSERT INTO libros(isbn, titulo, subtitulo, autores, editorial, lugar, anio, paginas, idioma, coleccion, cdu, materias, signatura, notas, fuente, creado)
-                VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12,?13,?14,?15,?16)", datos).map_err(db::err)?;
+            tx.execute("INSERT INTO libros(isbn, titulo, subtitulo, autores, editorial, lugar, anio, paginas, idioma, coleccion, cdu, materias, notas, fuente, creado)
+                VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12,?13,?14,?15)", datos).map_err(db::err)?;
             let id = tx.last_insert_rowid();
             crear_ejemplares(&tx, id, ejemplares, lugar)?;
             id
